@@ -1,0 +1,24 @@
+{
+  "appId": "com.sgstarter.app",
+  "productName": "SG Starter",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "!dist/**/__tests__/**",
+    "package.json"
+  ],
+  "win": {
+    "target": "nsis",
+    "icon": "build/icon.png",
+    "signAndEditExecutable": false
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true
+  },
+  "artifactName": "SG_Starter_Setup_${version}.${ext}"
+}
