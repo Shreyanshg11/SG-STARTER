@@ -1,0 +1,32 @@
+{
+  "platform": "win32",
+  "scenario": "spring-boot",
+  "files": {
+    "pom.xml": "<project><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.2.0</version></parent></project>\n"
+  },
+  "config": {
+    "projectId": "f1f23069-2b20-4b33-8bf0-18712833dfe4",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-aPtiR6",
+    "frameworkId": "spring-boot",
+    "displayName": "Spring Boot",
+    "ports": [
+      8080
+    ],
+    "startCommands": [
+      {
+        "id": "spring-run",
+        "label": "mvn spring-boot:run",
+        "command": "mvn",
+        "args": [
+          "spring-boot:run"
+        ]
+      }
+    ],
+    "installSteps": [],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:59.342Z",
+    "terminalPreference": "integrated"
+  }
+}

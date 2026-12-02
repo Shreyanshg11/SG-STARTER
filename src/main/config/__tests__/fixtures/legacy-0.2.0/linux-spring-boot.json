@@ -1,0 +1,32 @@
+{
+  "platform": "linux",
+  "scenario": "spring-boot",
+  "files": {
+    "pom.xml": "<project><parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.2.0</version></parent></project>\n"
+  },
+  "config": {
+    "projectId": "638e528a-8403-431f-8797-5140ed86355b",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-1RsLsI",
+    "frameworkId": "spring-boot",
+    "displayName": "Spring Boot",
+    "ports": [
+      8080
+    ],
+    "startCommands": [
+      {
+        "id": "spring-run",
+        "label": "mvn spring-boot:run",
+        "command": "mvn",
+        "args": [
+          "spring-boot:run"
+        ]
+      }
+    ],
+    "installSteps": [],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:58.094Z",
+    "terminalPreference": "integrated"
+  }
+}

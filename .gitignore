@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+*.log
+coverage/
+.env
+.env.*
+*.tgz
+*.corrupt-*.bak
+.DS_Store
+Thumbs.db

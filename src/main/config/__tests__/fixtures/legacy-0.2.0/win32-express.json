@@ -1,0 +1,43 @@
+{
+  "platform": "win32",
+  "scenario": "express",
+  "files": {
+    "package.json": "{\n  \"name\": \"api\",\n  \"scripts\": {\n    \"start\": \"node server.js\"\n  },\n  \"dependencies\": {\n    \"express\": \"^4.19.2\"\n  }\n}",
+    "server.js": "require('express')().listen(3000)\n"
+  },
+  "config": {
+    "projectId": "ce37fd6c-7b2f-4eba-8174-84f559a3dcda",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-2XZ2Xc",
+    "frameworkId": "express",
+    "displayName": "Express",
+    "ports": [
+      3001
+    ],
+    "startCommands": [
+      {
+        "id": "express-start",
+        "label": "npm run start",
+        "command": "npm",
+        "args": [
+          "run",
+          "start"
+        ]
+      }
+    ],
+    "installSteps": [
+      {
+        "id": "npm-install",
+        "label": "Install npm packages",
+        "command": "npm",
+        "args": [
+          "install"
+        ]
+      }
+    ],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:59.336Z",
+    "terminalPreference": "integrated"
+  }
+}

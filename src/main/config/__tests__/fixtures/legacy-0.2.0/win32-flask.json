@@ -1,0 +1,61 @@
+{
+  "platform": "win32",
+  "scenario": "flask",
+  "files": {
+    "requirements.txt": "flask\n",
+    "app.py": "from flask import Flask\napp = Flask(__name__)\n"
+  },
+  "config": {
+    "projectId": "d2693a72-6ef7-4fe5-821c-45ca43df1cd1",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-p0f3Fa",
+    "frameworkId": "flask",
+    "displayName": "Flask",
+    "ports": [
+      5000
+    ],
+    "startCommands": [
+      {
+        "id": "flask-run",
+        "label": "flask --app app run",
+        "command": ".venv\\Scripts\\python",
+        "args": [
+          "-m",
+          "flask",
+          "--app",
+          "app",
+          "run",
+          "--debug",
+          "--port",
+          "5000"
+        ]
+      }
+    ],
+    "installSteps": [
+      {
+        "id": "create-venv",
+        "label": "Create virtual environment",
+        "command": "python",
+        "args": [
+          "-m",
+          "venv",
+          ".venv"
+        ]
+      },
+      {
+        "id": "pip-install",
+        "label": "Install Python packages",
+        "command": ".venv\\Scripts\\pip",
+        "args": [
+          "install",
+          "-r",
+          "requirements.txt"
+        ]
+      }
+    ],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:59.337Z",
+    "terminalPreference": "integrated"
+  }
+}

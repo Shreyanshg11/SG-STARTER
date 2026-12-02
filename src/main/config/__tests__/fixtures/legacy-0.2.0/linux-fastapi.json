@@ -1,0 +1,55 @@
+{
+  "platform": "linux",
+  "scenario": "fastapi",
+  "files": {
+    "requirements.txt": "fastapi\nuvicorn\n",
+    "main.py": "from fastapi import FastAPI\napp = FastAPI()\n"
+  },
+  "config": {
+    "projectId": "d8375848-52b2-4e90-b5fa-2ae20c1eff7d",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-FmZCS5",
+    "frameworkId": "fastapi",
+    "displayName": "FastAPI",
+    "ports": [
+      8000
+    ],
+    "startCommands": [
+      {
+        "id": "uvicorn-dev",
+        "label": "uvicorn main:app --reload",
+        "command": ".venv/bin/uvicorn",
+        "args": [
+          "main:app",
+          "--reload"
+        ]
+      }
+    ],
+    "installSteps": [
+      {
+        "id": "create-venv",
+        "label": "Create virtual environment",
+        "command": "python",
+        "args": [
+          "-m",
+          "venv",
+          ".venv"
+        ]
+      },
+      {
+        "id": "pip-install",
+        "label": "Install Python packages",
+        "command": ".venv/bin/pip",
+        "args": [
+          "install",
+          "-r",
+          "requirements.txt"
+        ]
+      }
+    ],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:58.091Z",
+    "terminalPreference": "integrated"
+  }
+}

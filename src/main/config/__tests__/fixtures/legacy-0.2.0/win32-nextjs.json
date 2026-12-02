@@ -1,0 +1,43 @@
+{
+  "platform": "win32",
+  "scenario": "nextjs",
+  "files": {
+    "package.json": "{\n  \"name\": \"site\",\n  \"scripts\": {\n    \"dev\": \"next dev\"\n  },\n  \"dependencies\": {\n    \"next\": \"^14.2.0\",\n    \"react\": \"^18.3.1\"\n  }\n}",
+    "next.config.js": "module.exports = {}\n"
+  },
+  "config": {
+    "projectId": "814a534b-9bdb-47da-8b72-1ba3184b1532",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-NJ7bek",
+    "frameworkId": "nextjs",
+    "displayName": "Next.js",
+    "ports": [
+      3000
+    ],
+    "startCommands": [
+      {
+        "id": "next-dev",
+        "label": "npm run dev",
+        "command": "npm",
+        "args": [
+          "run",
+          "dev"
+        ]
+      }
+    ],
+    "installSteps": [
+      {
+        "id": "npm-install",
+        "label": "Install npm packages",
+        "command": "npm",
+        "args": [
+          "install"
+        ]
+      }
+    ],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:59.336Z",
+    "terminalPreference": "integrated"
+  }
+}

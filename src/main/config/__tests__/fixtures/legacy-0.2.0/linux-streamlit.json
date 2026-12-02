@@ -1,0 +1,61 @@
+{
+  "platform": "linux",
+  "scenario": "streamlit",
+  "files": {
+    "requirements.txt": "streamlit\n",
+    "app.py": "import streamlit as st\nst.title('x')\n"
+  },
+  "config": {
+    "projectId": "bfca8916-1e88-497a-a948-3c331740071f",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-tLh3U6",
+    "frameworkId": "streamlit",
+    "displayName": "Streamlit",
+    "ports": [
+      8501
+    ],
+    "startCommands": [
+      {
+        "id": "streamlit-run",
+        "label": "streamlit run app.py",
+        "command": ".venv/bin/python",
+        "args": [
+          "-m",
+          "streamlit",
+          "run",
+          "app.py",
+          "--server.headless",
+          "true",
+          "--server.port",
+          "8501"
+        ]
+      }
+    ],
+    "installSteps": [
+      {
+        "id": "create-venv",
+        "label": "Create virtual environment",
+        "command": "python",
+        "args": [
+          "-m",
+          "venv",
+          ".venv"
+        ]
+      },
+      {
+        "id": "pip-install",
+        "label": "Install Python packages",
+        "command": ".venv/bin/pip",
+        "args": [
+          "install",
+          "-r",
+          "requirements.txt"
+        ]
+      }
+    ],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:58.093Z",
+    "terminalPreference": "integrated"
+  }
+}
