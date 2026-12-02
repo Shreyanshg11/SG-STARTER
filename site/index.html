@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SG Starter: run all your local dev projects from one place</title>
+<meta name="description" content="SG Starter finds your local dev projects, installs what they need, starts and stops them, and asks before running anything.">
+<style>
+:root{--bg:#f7f8fa;--card:#ffffff;--text:#1a1d24;--muted:#5b6472;--line:#dfe3ea;--accent:#2f5bea;--accent-text:#ffffff;--warn-bg:#fff6e0;--warn-line:#e8c66a;--code:#eef1f6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f13;--card:#161a21;--text:#e8eaee;--muted:#9aa3b2;--line:#262c36;--accent:#6b8cff;--accent-text:#0d0f13;--warn-bg:#2a2410;--warn-line:#6b5a1e;--code:#1d222b}}
+:root[data-theme="dark"]{--bg:#0d0f13;--card:#161a21;--text:#e8eaee;--muted:#9aa3b2;--line:#262c36;--accent:#6b8cff;--accent-text:#0d0f13;--warn-bg:#2a2410;--warn-line:#6b5a1e;--code:#1d222b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header.top{padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;letter-spacing:.2px}
+nav a{color:var(--muted);text-decoration:none;margin-left:16px;font-size:14px}
+nav a:hover{color:var(--text)}
+.hero{padding:44px 0 28px}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:0 0 14px}
+.hero p{color:var(--muted);font-size:18px;max-width:640px;margin:0 0 22px}
+.badge{display:inline-block;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:16px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer}
+.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.btn.alt{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:8px}
+section{padding:30px 0;border-top:1px solid var(--line)}
+h2{font-size:26px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+ol.steps{padding-left:22px}
+ol.steps li{margin:8px 0}
+code,pre{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:14px;background:var(--code);border-radius:6px}
+code{padding:1px 6px}
+pre{padding:12px 14px;overflow-x:auto;margin:10px 0}
+.note{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+footer{padding:30px 0 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">SG Starter</div>
+    <nav><a href="#features">Features</a><a href="#security">Security</a><a href="#download">Download</a><a href="#faq">FAQ</a></nav>
+  </header>
+
+  <div class="hero">
+    <span class="badge">Pre-release: not yet tested on Windows</span>
+    <h1>Run all your local dev projects from one place.</h1>
+    <p>SG Starter is a Windows desktop app that finds your projects, installs what they need, starts and stops them, and asks you before it runs anything.</p>
+    <a class="btn" href="#download">Downloads (not available yet)</a><a class="btn alt" href="#security">How it keeps you safe</a>
+  </div>
+
+  <section id="features">
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><h3>Finds your projects</h3><p>Detects the framework and builds the start commands for you, including frontend plus backend projects such as React with FastAPI.</p></div>
+      <div class="card"><h3>Sets up dependencies</h3><p>Shows what is missing, installs it, explains failures in plain language and lets you retry.</p></div>
+      <div class="card"><h3>Handles ports</h3><p>Picks free ports automatically, keeps the frontend and backend URLs in sync and shows who owns a port. It never kills anything just to free one.</p></div>
+      <div class="card"><h3>Controls processes</h3><p>Start, stop and restart each service, stop whole process trees, spot leftovers after a crash and clean up when you quit.</p></div>
+      <div class="card"><h3>Keeps logs and health</h3><p>Per-service logs without terminal colour codes, health checks, CPU and memory, a tray icon and pinned projects.</p></div>
+    </div>
+    <h3 style="margin-top:22px">Supported project types</h3>
+    <div class="chips">
+      <span class="chip">React / Vite</span><span class="chip">Vue</span><span class="chip">Svelte</span><span class="chip">Angular</span><span class="chip">Next.js</span><span class="chip">Nuxt</span><span class="chip">NestJS</span><span class="chip">Express</span><span class="chip">Node scripts</span><span class="chip">FastAPI</span><span class="chip">Flask</span><span class="chip">Django</span><span class="chip">Streamlit</span><span class="chip">Gradio</span><span class="chip">Python scripts</span><span class="chip">Laravel</span><span class="chip">Rails</span><span class="chip">Go</span><span class="chip">Rust</span><span class="chip">Spring Boot</span><span class="chip">ASP.NET</span><span class="chip">Docker Compose</span>
+    </div>
+  </section>
+
+  <section id="security">
+    <h2>Built so a downloaded project can’t surprise you</h2>
+    <div class="grid">
+      <div class="card"><h3>You approve first</h3><p>Every project needs a one-time review of its exact commands, scripts and dependency files. Any change asks again.</p></div>
+      <div class="card"><h3>Restricted installs</h3><p>Dependencies install without running package scripts unless you approve them.</p></div>
+      <div class="card"><h3>Only your projects</h3><p>Actions only apply to folders you registered. Path tricks, links and junctions are checked.</p></div>
+      <div class="card"><h3>Secrets stay hidden</h3><p>Values from <code>.env</code> files are masked and never sent to the app window.</p></div>
+      <div class="card"><h3>Safe stopping</h3><p>It only ends processes it started or can prove it owns, never another program that reuses a process number.</p></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2>Downloads</h2>
+    <div class="note"><strong>Nothing is published yet.</strong> Both buttons below stay disabled until a verified release exists and its address is set in this file. This is pre-release software and it has <strong>not been tested on Windows</strong>.</div>
+    <div class="grid">
+      <div class="card">
+        <h3>Installer (NSIS)</h3>
+        <p>The normal way to install: Start menu and desktop shortcuts and an uninstaller.</p>
+        <p><strong>Status:</strong> not built yet.</p>
+        <p><a class="btn" id="dl-installer" href="#download" aria-disabled="true" role="button">Installer: not available</a></p>
+      </div>
+      <div class="card">
+        <h3>Portable EXE</h3>
+        <p>One file you can run without installing. It unpacks itself to a temporary folder every time it starts, so it starts more slowly. It adds no shortcuts and has no uninstaller.</p>
+        <p><strong>Status:</strong> built, but never launched on Windows.</p>
+        <p><a class="btn" id="dl-portable" href="#download" aria-disabled="true" role="button">Portable EXE: not available</a></p>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Before you run either one</h3>
+    <ol class="steps">
+      <li>Check the file’s checksum in PowerShell and compare it with the value published next to the download:
+        <pre>(Get-FileHash .\&lt;file-name&gt;.exe -Algorithm SHA256).Hash.ToLower()</pre></li>
+      <li>Both files are <strong>not code-signed</strong>, so Windows SmartScreen will show “Windows protected your PC”. Only after the checksum matches, choose <em>More info</em>, then <em>Run anyway</em>. Antivirus programs can be more suspicious of self-extracting programs such as the portable EXE.</li>
+      <li>Both store their data in the same places: <code>%USERPROFILE%\.sgstarter</code> and <code>%APPDATA%\sg-starter</code>. Until Windows testing is finished, try them in a virtual machine or Windows Sandbox, or back those two folders up first.</li>
+    </ol>
+    <div class="note">Instructions for upgrading an existing installation are not published because that has not been tested yet.</div>
+  </section>
+
+  <section id="status">
+    <h2>Honest status</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Area</th><th>Status</th></tr>
+      <tr><td>Automated tests, typecheck and production build (Linux)</td><td>Passing</td></tr>
+      <tr><td>Shipped dependency audit</td><td>0 known vulnerabilities</td></tr>
+      <tr><td>Windows testing (tests, real process handling, installer, upgrades)</td><td>Not done yet</td></tr>
+      <tr><td>Portable EXE</td><td>Built, never launched on Windows</td></tr>
+      <tr><td>NSIS installer</td><td>Not built yet</td></tr>
+      <tr><td>Code signing</td><td>Not signed</td></tr>
+    </table></div>
+    <p style="color:var(--muted);font-size:15px">This page describes how the app is designed to behave. Behaviour on Windows has not been verified yet.</p>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <details><summary>Is there a web version?</summary><p>No, and it can’t be a normal hosted website. SG Starter starts programs and reads folders on your own computer, which a page on the internet cannot (and must not) do. This site is the information and download page. The app itself runs on your PC.</p></details>
+    <details><summary>Will it delete or change my projects?</summary><p>It is designed only to read project folders and to write its own small <code>.sgstarter</code> files. Windows testing, including uninstalling, has not been done yet, so back up anything important before trying a pre-release.</p></details>
+    <details><summary>Where is my data stored?</summary><p>In <code>%USERPROFILE%\.sgstarter</code>, in each project’s <code>.sgstarter</code> folder, and in <code>%APPDATA%\sg-starter</code> (the window’s own profile).</p></details>
+    <details><summary>Why does Windows warn me?</summary><p>The files are not code-signed. Signing needs a purchased certificate, which is not set up. Until then, only run a download whose checksum matches the published one.</p></details>
+  </section>
+
+  <footer><a href="https://github.com/Shreyanshg11/SG-STARTER">Source code (MIT license)</a> &middot; <a href="https://github.com/Shreyanshg11/SG-STARTER/security/advisories/new">Report a vulnerability</a><br>SG Starter 0.3.0, pre-release. Not tested on Windows. Set the download addresses in this file only after a verified release exists.</footer>
+</div>
+<script>
+/* Leave these empty until a VERIFIED release exists. Then set them to the real file addresses; only then do the buttons switch on. */
+var INSTALLER_URL = "";
+var PORTABLE_URL = "";
+(function () {
+  function wire(id, url, label) {
+    var a = document.getElementById(id);
+    if (url) { a.href = url; a.removeAttribute("aria-disabled"); a.textContent = label; }
+    else { a.addEventListener("click", function (e) { e.preventDefault(); }); }
+  }
+  wire("dl-installer", INSTALLER_URL, "Download the installer");
+  wire("dl-portable", PORTABLE_URL, "Download the portable EXE");
+})();
+</script>
+</body>
+</html>

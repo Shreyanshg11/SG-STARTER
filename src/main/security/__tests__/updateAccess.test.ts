@@ -30,6 +30,8 @@ function recorder() {
   });
   return { installer, spawned };
 }
+/** The command exactly as it reaches spawn: POSIX passes args separately, Windows passes one cmd.exe line. */
+const line = (s: { file: string; args: string[] }) => [s.file, ...s.args].join(" ");
 const args = (c: { projectId: string; projectPath: string }, ecosystem: unknown = "npm") => ({ projectId: c.projectId, projectPath: c.projectPath, ecosystem });
 const approve = (c: { projectPath: string }, button: number) => reviewAndApprove(c.projectPath, fakeDialog(button).show);
 
@@ -86,7 +88,7 @@ describe("project:runUpdate cannot run commands unless the project is registered
     const r = await runGuardedUpdate(installer, args(a));
     expect(r.success).toBe(true);
     expect(spawned).toHaveLength(1);
-    expect(spawned[0].args).toEqual(["update", "--ignore-scripts"]);
+    expect(line(spawned[0])).toMatch(/^(npm|npm\.cmd) update --ignore-scripts$/);
     expect(path.resolve(spawned[0].cwd!)).toBe(path.resolve(a.projectPath));
   });
 
@@ -94,20 +96,20 @@ describe("project:runUpdate cannot run commands unless the project is registered
     const { installer, spawned } = recorder();
     const a = nodeProject(home, "a"); await approve(a, 1);
     expect((await runGuardedUpdate(installer, args(a, "pip"))).success).toBe(true);
-    expect(spawned[0].args).toContain("--only-binary=:all:");
+    expect(line(spawned[0])).toContain("--only-binary=:all:");
   });
 
   it("scripts are only allowed when install scripts were approved", async () => {
     const { installer, spawned } = recorder();
     const a = nodeProject(home, "a"); await approve(a, 2);
     await runGuardedUpdate(installer, args(a));
-    expect(spawned[0].args).toEqual(["update"]);
+    expect(line(spawned[0])).toMatch(/^(npm|npm\.cmd) update$/);
   });
 
   it("Installer.runUpdate is restricted by default even when called directly", async () => {
     const { installer, spawned } = recorder();
     await installer.runUpdate("id", home, "npm");
-    expect(spawned[0].args).toContain("--ignore-scripts");
+    expect(line(spawned[0])).toContain("--ignore-scripts");
   });
 
   it("an update does not launder a command change: approval of the changed commands is still required", async () => {

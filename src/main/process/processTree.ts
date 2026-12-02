@@ -9,7 +9,22 @@ import { execFileSync } from "node:child_process";
  * POSIX: there's no single built-in for this, so we walk `ps -eo pid,ppid`
  * ourselves to find every descendant, then signal each one.
  */
+const MAX_PID = 0x7fffffff;
+
+/**
+ * A PID that is safe to hand to taskkill / process.kill: a real 32-bit process id. Never 0 or negatives (process groups
+ * on POSIX), never 1 (init), never fractions or values no OS issues. On Windows also never 2, 3 or 4 (System and the
+ * kernel-side entries): taskkill /T /F on those is refused by Windows at best, and must not even be attempted.
+ */
+export function isKillablePid(pid: unknown, platform: NodeJS.Platform = process.platform): pid is number {
+  if (typeof pid !== "number" || !Number.isSafeInteger(pid) || pid < 2 || pid > MAX_PID) return false;
+  return platform !== "win32" || pid > 4;
+}
+
 export function killProcessTree(rootPid: number, signal: NodeJS.Signals = "SIGTERM"): void {
+  // Defense in depth: callers validate too, but nothing invalid may ever reach taskkill or process.kill from here.
+  if (!isKillablePid(rootPid)) return;
+
   if (process.platform === "win32") {
     try {
       execFileSync("taskkill", ["/PID", String(rootPid), "/T", "/F"], { stdio: "ignore" });
@@ -22,6 +37,7 @@ export function killProcessTree(rootPid: number, signal: NodeJS.Signals = "SIGTE
   const pids = getDescendantPidsIncludingSelf(rootPid);
   // Kill children before parents so nothing gets orphaned mid-walk.
   for (const pid of pids.reverse()) {
+    if (!isKillablePid(pid)) continue; // a malformed process-table row must not become a kill target either
     try {
       process.kill(pid, signal);
     } catch {

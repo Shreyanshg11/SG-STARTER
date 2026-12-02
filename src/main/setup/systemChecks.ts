@@ -36,7 +36,7 @@ const SPEC: Record<string, { display: string; candidates: string[]; versionArg?:
   pnpm: { display: "pnpm", candidates: ["pnpm"] },
   yarn: { display: "yarn", candidates: ["yarn"] },
   bun: { display: "bun", candidates: ["bun"] },
-  python: { display: "Python", candidates: ["python3", "python", "py"] },
+  python: { display: "Python", candidates: process.platform === "win32" ? ["python", "py", "python3"] : ["python3", "python", "py"] },
   pip: { display: "pip", candidates: ["pip3", "pip"] },
   uv: { display: "uv", candidates: ["uv"] },
   poetry: { display: "poetry", candidates: ["poetry"] },
@@ -82,6 +82,6 @@ export function checkRelevantTools(commands: string[], check: CheckFn = checkToo
 
 export const checkNode = (): ToolCheckResult => checkTool("Node", ["node"]);
 export const checkNpm = (): ToolCheckResult => checkTool("npm", ["npm"]);
-export const checkPython = (): ToolCheckResult => checkTool("Python", ["python3", "python"]);
+export const checkPython = (): ToolCheckResult => checkTool("Python", process.platform === "win32" ? ["python", "py", "python3"] : ["python3", "python"]);
 export const checkPip = (): ToolCheckResult => checkTool("pip", ["pip3", "pip"]);
 export const checkGit = (): ToolCheckResult => checkTool("Git", ["git"]);

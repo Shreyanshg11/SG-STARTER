@@ -1,21 +1,26 @@
 # SG Starter 0.3.0 release notes
 
-## Status: release candidate, not yet verified on Windows
-Source, tests and the production renderer are verified on Linux (Electron 45, headless). The Windows installer, in-place upgrade from 0.2.0, tray and Windows process handling still need verification on a real machine.
+## Status: release candidate - NOT released
+Verified on Linux (full test suite, typecheck, production build, production audit, packaged app contents, reproducible build).
+**Not yet verified on real Windows:** the NSIS installer, in-place upgrade from 0.2.0, uninstall/reinstall, tray, real `taskkill`/orphan handling, junction protection and the Commands editor flow. Tools to verify them are in `docs/windows-qa`.
 
-## Changes since 0.2.0
-- Project trust model with command/manifest/lockfile fingerprints and restricted installs.
-- Frontend + backend composite projects, independent services, automatic ports and URL sync, orphan detection.
-- Health, updates (approved projects only), tunnels, environment editor, setup wizard.
-- Electron 45 (was 31); `adm-zip` 0.6.1 and `systeminformation` 5.33.23 (all production advisories closed: `npm audit --omit=dev` reports 0).
+## Upgrading from 0.2.0
+- Run the installer over the existing one with the **same scope and folder** (all users = `C:\Program Files\SG Starter`; per user = `%LOCALAPPDATA%\Programs\SG Starter`). Choosing the other scope would create a second installation.
+- Your data is stored outside the install folder and is not touched by the installer: `%USERPROFILE%\.sgstarter` (registry, settings, trust, extracted ZIPs), each project's `.sgstarter\config.json`, and `%APPDATA%\sg-starter` (Electron profile).
+- Back up `%USERPROFILE%\.sgstarter` and `%APPDATA%\sg-starter` first. Do not run 0.2.0 again after 0.3.0 has used the same profile.
+- Every project shows **Needs review** the first time: approve its commands in the review dialog before Start. This is expected.
+- Close SG Starter fully before installing. Servers started by 0.2.0 keep running and are not managed by 0.3.0; stop them yourself.
 
-## Stabilization fixes
-- Window showed a blank screen when started from source (dev-server path) or when one saved project lacked a framework field; both fixed, and render errors now show a recoverable message.
-- Unapproved update/check commands could run in any folder: now gated like Start.
-- A corrupt config was silently replaced by an empty one on the next write: now backed up first, and writes are atomic.
-- Tunnels survived app quit; processes ignoring SIGTERM survived quit; git URLs ending in `..` escaped the repos folder.
-- ANSI escape codes no longer appear in logs; log files are capped (5 MB, one rotated copy).
-- Compiled tests are no longer packaged.
+## Unsigned installer and Windows SmartScreen
+The installer is **not code-signed**. Windows Defender SmartScreen shows "Windows protected your PC": choose **More info > Run anyway** after confirming the SHA-256 checksum published with the release. Signing needs a purchased code-signing certificate (an EV certificate or Azure Trusted Signing builds reputation fastest); the build is not configured for signing and nothing here claims it is.
 
-## Known advisories (build tooling only, not shipped)
-`npm audit` still reports advisories in electron-builder 24 (tar, app-builder-lib), vitest 2 (tinypool), vite/esbuild dev server. Upgrading these is a major-version change that needs a Windows packaging check; tracked for the next release.
+## Known limitations
+- The packaged `SG Starter.exe` has no embedded icon or version resource (`signAndEditExecutable: false`); shortcuts use the installer icon.
+- No lint configuration (TypeScript strict checks only).
+- Development-only advisories remain in electron-builder 24, vitest 2 and the vite/esbuild dev server (17 in total); production dependencies report 0.
+- Dev live-reload mode (`SG_STARTER_DEV=1`) is not production-tested and likely needs a relaxed CSP.
+- Only the `en-US` Chromium language pack is bundled: Chromium's own built-in strings (for example the right-click menu) are always English. The app's own text was already English-only.
+- The portable EXE is a self-extracting file: it unpacks to a temporary folder on every launch (slower start), adds no shortcuts and has no uninstaller. It is not an upgrade of an installed copy and uses the same data folders. Built but never launched on Windows.
+- A UNC (network) project path cannot be the working folder of "Open Terminal" (a `cmd.exe` limitation).
+
+See CHANGELOG.md for the full list of changes.

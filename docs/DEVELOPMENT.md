@@ -175,10 +175,12 @@ continuing.
 
 ## Project Health, Quick Actions, and Auto-Update (Phases 7-9)
 
-- **Health** (`healthMetrics.ts`, `projectHealth.ts`): CPU/RAM come from `ps`
-  on POSIX and `wmic` on Windows (no `systeminformation` dependency needed —
-  same zero-dependency approach as the Phase 2 process-tree killer). Project
-  size uses `du`; disk space uses `df` (`wmic logicaldisk` on Windows).
+- **Health** (`healthMetrics.ts`, `projectHealth.ts`, `processTable.ts`): per-process CPU/RAM come from the OS
+  process table: `ps` on POSIX, and PowerShell/CIM (`Get-CimInstance Win32_Process`) on Windows, which provides
+  working-set memory only (CPU is not available there). No `systeminformation` dependency is used (same
+  zero-dependency approach as the Phase 2 process-tree killer). Project size uses `du` on POSIX and a recursive
+  folder scan on Windows; disk space uses `df` on POSIX and `wmic logicaldisk` on Windows. `wmic` is no longer
+  shipped with recent Windows 11, so disk space may be unavailable there (unverified on Windows).
   Dependency counts are read straight from `package.json`/`requirements.txt`.
   I verified all of this against a real busy process (confirmed non-zero
   CPU%, confirmed it drops to unmeasurable once killed) and real files on

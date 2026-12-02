@@ -9,7 +9,7 @@ export type GateResult =
   | { allowed: false; state: Exclude<TrustState, "trusted">; review: ReviewInfo };
 
 const isStr = (v: unknown): v is string => typeof v === "string";
-const isCmd = (c: unknown): boolean => {
+export const isCmd = (c: unknown): boolean => {
   if (!c || typeof c !== "object") return false;
   const o = c as Record<string, unknown>;
   const env = o.env;
@@ -23,7 +23,7 @@ const isCmd = (c: unknown): boolean => {
 };
 
 /** The config file lives in an untrusted folder: check its shape before anything reads fields from it. */
-export function validateConfigShape(raw: unknown): string | null {
+export function configShapeProblem(raw: unknown): string | null {
   if (!raw || typeof raw !== "object") return "Project config is not valid.";
   const c = raw as Record<string, unknown>;
   const start = c.startCommands, install = c.installSteps;
@@ -33,8 +33,19 @@ export function validateConfigShape(raw: unknown): string | null {
   return null;
 }
 
+export const REPAIR_HINT = "Open Commands to repair it; the project id, pin and history are kept.";
+
+/** Same check, worded for the person who has to act on it (start errors). */
+export function validateConfigShape(raw: unknown): string | null {
+  const problem = configShapeProblem(raw);
+  return problem ? `${problem} ${REPAIR_HINT}` : null;
+}
+
 /** Single decision point for "may SG Starter run this project's commands right now, without asking?" */
 export function gateProjectStart(config: ProjectConfig): GateResult {
+  // Never read fields from a config whose shape is wrong: refuse it here too, not only in callers.
+  const shape = validateConfigShape(config);
+  if (shape) return { allowed: false, invalid: shape };
   for (const c of [...config.installSteps, ...config.startCommands]) {
     try {
       resolveInsideProject(config.projectPath, c.cwd ?? ".");

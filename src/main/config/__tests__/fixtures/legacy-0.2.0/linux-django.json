@@ -1,0 +1,55 @@
+{
+  "platform": "linux",
+  "scenario": "django",
+  "files": {
+    "requirements.txt": "django\n",
+    "manage.py": "#!/usr/bin/env python\nimport sys\n"
+  },
+  "config": {
+    "projectId": "742faca2-4c42-4998-ad5b-37629b6f4446",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-HUNfiT",
+    "frameworkId": "django",
+    "displayName": "Django",
+    "ports": [
+      8000
+    ],
+    "startCommands": [
+      {
+        "id": "django-runserver",
+        "label": "manage.py runserver",
+        "command": ".venv/bin/python",
+        "args": [
+          "manage.py",
+          "runserver"
+        ]
+      }
+    ],
+    "installSteps": [
+      {
+        "id": "create-venv",
+        "label": "Create virtual environment",
+        "command": "python",
+        "args": [
+          "-m",
+          "venv",
+          ".venv"
+        ]
+      },
+      {
+        "id": "pip-install",
+        "label": "Install Python packages",
+        "command": ".venv/bin/pip",
+        "args": [
+          "install",
+          "-r",
+          "requirements.txt"
+        ]
+      }
+    ],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:58.092Z",
+    "terminalPreference": "integrated"
+  }
+}

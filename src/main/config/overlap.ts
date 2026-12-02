@@ -33,3 +33,20 @@ export function coversFolder(parent: Pick<ProjectConfig, "projectPath" | "startC
     return cwd !== canonicalPath(parent.projectPath) && isInside(target, cwd);
   });
 }
+
+/**
+ * The registered project that already runs `projectPath`, if there is one: its config is read from ITS folder (never from
+ * a path stored in a file), must be valid, and must actually cover the folder. Null means "register this folder normally".
+ */
+export function parentCovering(
+  inside: Registered | null | undefined,
+  projectPath: string,
+  readConfig: (projectPath: string) => ProjectConfig | null,
+  shapeProblem: (raw: unknown) => string | null,
+): ProjectConfig | null {
+  if (!inside) return null;
+  const raw = readConfig(inside.projectPath);
+  if (!raw || shapeProblem(raw)) return null;
+  const parent = { ...raw, projectPath: inside.projectPath };
+  return coversFolder(parent, projectPath) ? parent : null;
+}

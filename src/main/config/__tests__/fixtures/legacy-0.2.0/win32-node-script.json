@@ -1,0 +1,43 @@
+{
+  "platform": "win32",
+  "scenario": "node-script",
+  "files": {
+    "package.json": "{\n  \"name\": \"tool\",\n  \"scripts\": {\n    \"start\": \"node index.js\"\n  }\n}",
+    "index.js": "console.log('hi')\n"
+  },
+  "config": {
+    "projectId": "65b1f009-894d-48d9-8187-e05a45e39488",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-rCIAy1",
+    "frameworkId": "node-script",
+    "displayName": "Node.js",
+    "ports": [
+      3000
+    ],
+    "startCommands": [
+      {
+        "id": "node-start",
+        "label": "npm run start",
+        "command": "npm",
+        "args": [
+          "run",
+          "start"
+        ]
+      }
+    ],
+    "installSteps": [
+      {
+        "id": "npm-install",
+        "label": "Install npm packages",
+        "command": "npm",
+        "args": [
+          "install"
+        ]
+      }
+    ],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:59.340Z",
+    "terminalPreference": "integrated"
+  }
+}

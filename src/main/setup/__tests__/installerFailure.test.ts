@@ -149,7 +149,7 @@ describe("retries", () => {
     await inst.runInstallSteps("p", dir, [step], { restricted: true });
     expect(calls).toHaveLength(3);
     expect(new Set(calls.map((c) => JSON.stringify(c))).size).toBe(1);
-    expect(calls[0].args).toContain("--ignore-scripts");
+    expect([calls[0].file, ...calls[0].args].join(" ")).toContain("--ignore-scripts"); // Windows passes one cmd.exe line, POSIX separate args
   });
 
   it("after fixing the cause, pressing Start again runs only what is left", async () => {
