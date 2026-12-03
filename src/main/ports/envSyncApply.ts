@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import type { EnvSyncItem } from "../../shared/types";
 import type { ShowMessageBox } from "../security/approval";
-import { resolveInsideProject } from "../utils/pathKey";
+import { canonicalPath, isInside, resolveInsideProject } from "../utils/pathKey";
 import { assertNoSymlinkWithin } from "../utils/safeFs";
 import { SAFE_VAR } from "./envSync";
 
@@ -39,15 +39,20 @@ export async function applyEnvSync(
   if (!SAFE_VAR.test(item.variable) || !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]):\d{1,5}(\/\S*)?$/i.test(item.value)) {
     return { applied: false, reason: "Refused: not a variable SG Starter may write." };
   }
+  // resolveInsideProject returns the canonical spelling of the folder; compare it with the canonical spelling of the project
+  // root, not the raw one (a link, a subst drive or Windows 8.3 names like RUNNER~1 spell the same folder differently).
+  const root = canonicalPath(projectPath);
   const dir = resolveInsideProject(projectPath, item.dir);
   const file = path.join(dir, ".env.local");
-  assertNoSymlinkWithin(projectPath, file);
+  assertNoSymlinkWithin(root, file); // .env.local itself (and anything below the project root) must not be a link
+  // The approved backup copy must land outside the project, never next to the code it protects.
+  if (isInside(root, canonicalPath(backupRoot))) return { applied: false, reason: "Refused: the backup folder must be outside the project." };
   const read = (): string | null => (fs.existsSync(file) ? fs.readFileSync(file, "utf-8") : null);
 
   const shown = read();
   const upd = buildEnvLocalUpdate(shown, item.variable, item.value);
   const { response } = await show({
-    type: "warning", title: "Update .env.local?", message: `Write ${item.variable} to ${path.relative(projectPath, file) || ".env.local"}?`,
+    type: "warning", title: "Update .env.local?", message: `Write ${item.variable} to ${path.relative(root, file) || ".env.local"}?`,
     detail: `${item.reason}.\n\nBefore: ${upd.before ?? "(not set in this file)"}\nAfter:  ${upd.after}\n\nOnly this one line changes. ${shown !== null ? "The current file is backed up outside the project first." : "The file does not exist yet and will be created."}\n\nWithout this, SG Starter still injects the value each time it starts the service, and your files stay untouched.`,
     buttons: ["Cancel", "Write to .env.local"], defaultId: 0, cancelId: 0, noLink: true,
   });

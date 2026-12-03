@@ -212,3 +212,54 @@ describe("persisting a sync to .env.local (explicit, confirmed, minimal)", () =>
     expect(fs.readFileSync(path.join(victim, "target"), "utf-8")).toBe("KEEP\n");
   });
 });
+
+describe("env sync apply: path forms and the backup folder (Windows CI regressions)", () => {
+  const item = (): EnvSyncItem => ({ serviceId: "vite-dev", dir: "frontend", variable: "VITE_API_BASE", declaredValue: "http://localhost:8000", value: "http://localhost:8002", reason: "Backend moved" } as EnvSyncItem);
+  const outsideDir = (p: string) => fs.mkdtempSync(path.join(os.tmpdir(), p));
+  // A link to the project spells the same folder differently, exactly like Windows 8.3 short names (RUNNER~1) do.
+  const alias = (real: string) => { const l = path.join(outsideDir("sgalias-"), "alias"); fs.symlinkSync(real, l, "junction"); return l; };
+
+  it("works when the project is given under another spelling of the same folder (alias/short name): writes inside the real project", async () => {
+    const real = mk({ "frontend/.env.local": "A=1\nVITE_API_BASE=http://localhost:8000\n" });
+    const r = await applyEnvSync(alias(real), item(), fakeDialog(1).show, outsideDir("sgbak-"));
+    expect(r.applied).toBe(true);
+    expect(fs.readFileSync(path.join(real, "frontend", ".env.local"), "utf-8")).toBe("A=1\nVITE_API_BASE=http://localhost:8002\n");
+  });
+
+  it("the dialog and a cancel behave the same through the alias", async () => {
+    const real = mk({ "frontend/.env.local": "A=1\n" });
+    const d = fakeDialog(0);
+    expect(await applyEnvSync(alias(real), item(), d.show, outsideDir("sgbak-"))).toEqual({ applied: false, reason: "cancelled" });
+    expect(d.calls[0].message).toContain(path.join("frontend", ".env.local"));
+    expect(d.calls[0].message).not.toContain("..");
+  });
+
+  it.skipIf(!canSymlink())("a symlinked .env.local is still rejected as a symlink when the project is reached through an alias", async () => {
+    const victim = mk({ target: "KEEP\n" });
+    const real = mk({});
+    fs.mkdirSync(path.join(real, "frontend"));
+    fs.symlinkSync(path.join(victim, "target"), path.join(real, "frontend", ".env.local"));
+    await expect(applyEnvSync(alias(real), item(), fakeDialog(1).show, outsideDir("sgbak-"))).rejects.toThrow(/symbolic link/);
+    expect(fs.readFileSync(path.join(victim, "target"), "utf-8")).toBe("KEEP\n");
+  });
+
+  it("a backup folder inside the project (directly or through an alias) is refused before any dialog, and nothing is written", async () => {
+    const real = mk({ "frontend/.env.local": "A=1\n" });
+    for (const [proj, bak] of [[real, path.join(real, "bak")], [alias(real), path.join(real, "bak2")], [real, path.join(alias(real), "bak3")]] as const) {
+      const d = fakeDialog(1);
+      const r = await applyEnvSync(proj, item(), d.show, bak);
+      expect(r).toEqual({ applied: false, reason: "Refused: the backup folder must be outside the project." });
+      expect(d.calls).toHaveLength(0);
+      expect(fs.existsSync(bak)).toBe(false);
+    }
+    expect(fs.readFileSync(path.join(real, "frontend", ".env.local"), "utf-8")).toBe("A=1\n");
+  });
+
+  it("an approved backup outside the project is written there and the project holds no backup copy", async () => {
+    const real = mk({ "frontend/.env.local": "A=1\n" });
+    const bak = outsideDir("sgbak-");
+    expect((await applyEnvSync(real, item(), fakeDialog(1).show, bak)).applied).toBe(true);
+    expect(fs.readdirSync(bak)).toHaveLength(1);
+    expect(fs.readdirSync(path.join(real, "frontend")).sort()).toEqual([".env.local"]);
+  });
+});

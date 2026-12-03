@@ -47,7 +47,7 @@ describe("assertRegisteredProject", () => {
 describe("resolveInsideProject", () => {
   it("allows nested paths (even ones that do not exist yet) and rejects traversal", () => {
     const c = nodeProject(home, "p");
-    expect(resolveInsideProject(c.projectPath, "a/b/new")).toBe(path.join(fs.realpathSync(c.projectPath), "a", "b", "new"));
+    expect(resolveInsideProject(c.projectPath, "a/b/new")).toBe(path.join(fs.realpathSync.native(c.projectPath), "a", "b", "new"));
     for (const bad of ["..", "../x", "a/../../x", path.resolve(os.tmpdir())]) expect(() => resolveInsideProject(c.projectPath, bad)).toThrow(/escapes/);
   });
   it.skipIf(!link)("rejects a symlinked folder that points outside, including paths beneath it", () => {
