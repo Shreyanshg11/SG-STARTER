@@ -78,7 +78,7 @@ describe("Installer", () => {
     installer.on("status", (_id, s) => statuses.push(s));
 
     const success = await installer.runInstallSteps("proj-1", dir, [
-      { id: "create-venv", label: "Create venv", command: "python3", args: ["-m", "venv", ".venv"] },
+      { id: "create-venv", label: "Create venv", command: process.platform === "win32" ? "python" : "python3", args: ["-m", "venv", ".venv"] }, // "python3" is the Microsoft Store stub on Windows
     ]);
 
     expect(success).toBe(true);
@@ -86,7 +86,7 @@ describe("Installer", () => {
     expect(fs.existsSync(path.join(dir, ".venv"))).toBe(true);
 
     fs.rmSync(dir, { recursive: true, force: true });
-  }, 20000);
+  }, 120000); // venv + ensurepip routinely takes 20-60 s on Windows (antivirus scanning)
 
   it("aborts remaining steps and reports error when a step fails", async () => {
     const dir = mkTempDir();

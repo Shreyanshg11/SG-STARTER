@@ -9,5 +9,3 @@ coverage/
 *.corrupt-*.bak
 .DS_Store
 Thumbs.db
-
-!.env.example

@@ -6,7 +6,7 @@ import { buildProjectContext } from "./detection/contextBuilder";
 import { ProcessManager } from "./process/processManager";
 import { Installer, getPendingInstallSteps } from "./setup/installer";
 import { checkRelevantTools } from "./setup/systemChecks";
-import { coversFolder, findOverlap } from "./config/overlap";
+import { findOverlap, parentCovering } from "./config/overlap";
 import type { OpenProjectResult } from "./../preload/preload";
 import { checkForUpdates } from "./setup/updateChecker";
 import { planLaunch } from "./ports/launchPlan";
@@ -169,15 +169,10 @@ function wireEmitterEvents(source: ProcessManager | Installer): void {
 function openProject(projectPath: string): OpenProjectResult {
   // Never register the same code twice: a folder that one registered project already runs opens that project.
   const overlap = findOverlap(projectPath, listRegisteredProjects());
-  if (overlap.inside) {
-    const parentRaw = readProjectConfig(overlap.inside.projectPath);
-    if (parentRaw && !validateConfigShape(parentRaw)) {
-      const parent = { ...parentRaw, projectPath: overlap.inside.projectPath };
-      if (coversFolder(parent, projectPath)) {
-        activeProjectPaths.set(parent.projectId, parent.projectPath);
-        return { detected: true, config: parent, isFirstRun: false, notice: `"${path.basename(projectPath)}" is already part of "${parent.projectName}". Opened that project instead; no duplicate was registered.` };
-      }
-    }
+  const parent = parentCovering(overlap.inside, projectPath, readProjectConfig, validateConfigShape);
+  if (parent) {
+    activeProjectPaths.set(parent.projectId, parent.projectPath);
+    return { detected: true, config: parent, isFirstRun: false, notice: `"${path.basename(projectPath)}" is already part of "${parent.projectName}". Opened that project instead; no duplicate was registered.` };
   }
   const notice = overlap.contains.length
     ? `${overlap.contains.length} registered project(s) already live inside this folder (${overlap.contains.map((p) => p.projectName).join(", ")}). They were left as they are.`

@@ -1,0 +1,41 @@
+{
+  "platform": "linux",
+  "scenario": "python-script",
+  "files": {
+    "main.py": "print('hello')\n"
+  },
+  "config": {
+    "projectId": "7c439ebb-068a-4d85-96cc-3fc038f4bbd8",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-VHHzR7",
+    "frameworkId": "python-script",
+    "displayName": "Python",
+    "ports": [],
+    "startCommands": [
+      {
+        "id": "python-run",
+        "label": "python main.py",
+        "command": ".venv/bin/python",
+        "args": [
+          "main.py"
+        ]
+      }
+    ],
+    "installSteps": [
+      {
+        "id": "create-venv",
+        "label": "Create virtual environment",
+        "command": "python",
+        "args": [
+          "-m",
+          "venv",
+          ".venv"
+        ]
+      }
+    ],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:58.094Z",
+    "terminalPreference": "integrated"
+  }
+}

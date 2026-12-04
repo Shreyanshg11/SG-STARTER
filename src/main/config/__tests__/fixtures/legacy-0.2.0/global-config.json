@@ -1,0 +1,41 @@
+{
+  "projects": [
+    {
+      "projectId": "d41c675a-789d-43cc-8987-aed7931806be",
+      "projectPath": "<PROJECT_PATH_storefront>",
+      "projectName": "storefront",
+      "frameworkId": "react-vite",
+      "displayName": "React + Vite",
+      "pinned": true,
+      "lastRunAt": "2026-11-01T10:00:00.000Z",
+      "createdAt": "2026-10-01T09:00:00.000Z"
+    },
+    {
+      "projectId": "a49c08c3-a412-4846-9be9-b5acc698daa0",
+      "projectPath": "<PROJECT_PATH_inventory-api>",
+      "projectName": "inventory-api",
+      "frameworkId": "fastapi",
+      "displayName": "FastAPI",
+      "pinned": false,
+      "lastRunAt": null,
+      "createdAt": "2026-10-01T09:00:00.000Z"
+    },
+    {
+      "projectId": "c4a3d9ec-0eae-41b8-b22d-ee90a0314501",
+      "projectPath": "<PROJECT_PATH_docs-site>",
+      "projectName": "docs-site",
+      "frameworkId": "nextjs",
+      "displayName": "Next.js",
+      "pinned": false,
+      "lastRunAt": "2026-10-20T08:30:00.000Z",
+      "createdAt": "2026-10-01T09:00:00.000Z"
+    }
+  ],
+  "settings": {
+    "closeToTray": true,
+    "launchAtLogin": true,
+    "autoStartPinned": true,
+    "autoRestart": true,
+    "notifications": false
+  }
+}

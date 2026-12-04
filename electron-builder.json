@@ -7,6 +7,8 @@
   "files": [
     "dist/**/*",
     "!dist/**/__tests__/**",
+    "!dist/**/*.map",
+    "!node_modules/**/*.map",
     "package.json"
   ],
   "win": {
@@ -20,5 +22,8 @@
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true
   },
-  "artifactName": "SG_Starter_Setup_${version}.${ext}"
+  "artifactName": "SG_Starter_Setup_${version}.${ext}",
+  "electronLanguages": [
+    "en-US"
+  ]
 }

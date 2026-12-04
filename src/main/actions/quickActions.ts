@@ -54,7 +54,8 @@ export async function openInEditor(editor: "code" | "cursor", projectPath: strin
 
 export async function openTerminal(projectPath: string): Promise<ActionResult> {
   if (process.platform === "win32") {
-    return spawnDetached("cmd.exe", ["/K", `cd /d "${projectPath}"`]);
+    // The folder is the working directory, never part of a command string: nothing for cmd.exe to quote or expand (%VAR%, &).
+    return spawnDetached("cmd.exe", ["/K"], projectPath);
   }
   if (process.platform === "darwin") {
     return spawnDetached("open", ["-a", "Terminal", projectPath]);

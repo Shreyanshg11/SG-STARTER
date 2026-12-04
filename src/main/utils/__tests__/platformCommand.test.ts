@@ -59,3 +59,34 @@ describe("prepareSpawn (Windows command lines are built and quoted by us)", () =
     expect(prepareSpawn(".venv\\Scripts\\python", ["manage.py", "runserver"], "win32").file).toBe(".venv\\Scripts\\python manage.py runserver");
   });
 });
+
+describe("Windows: explicit executables run without cmd.exe (Windows regression)", () => {
+  const node = "C:\\Program Files\\nodejs\\node.exe";
+  const script = 'require("fs").writeFileSync("C:\\\\tmp\\\\a b.pid", "100%"); console.log("x & y | z")';
+
+  it("a real .exe receives arguments with quotes, % and & untouched, with no shell", () => {
+    expect(prepareSpawn(node, ["-e", script], "win32")).toEqual({ file: node, args: ["-e", script], shell: false });
+  });
+  it("matches .EXE / .com case-insensitively, also for relative venv executables", () => {
+    expect(prepareSpawn("NODE.EXE", ["-v"], "win32").shell).toBe(false);
+    expect(prepareSpawn(".venv\\Scripts\\python.exe", ["-m", "pip", "--version"], "win32").shell).toBe(false);
+  });
+  it("a NUL byte is still refused", () => {
+    expect(() => prepareSpawn(node, ["a\0b"], "win32")).toThrow(/NUL/);
+  });
+  it("security is unchanged for everything that needs cmd.exe: .cmd/.bat shims and bare names stay quoted or refused", () => {
+    expect(prepareSpawn("C:\\tools\\yarn.cmd", ["install"], "win32").shell).toBe(true);
+    expect(prepareSpawn("build.bat", ["x"], "win32").shell).toBe(true);
+    expect(() => prepareSpawn("C:\\tools\\yarn.cmd", ["a&b%PATH%"], "win32")).toThrow(/unsupported character/);
+    expect(() => prepareSpawn("node", ["-e", 'console.log("hi")'], "win32")).toThrow(/unsupported character/);
+    expect(() => prepareSpawn("python", ["-c", "print(1) & calc %x%"], "win32")).toThrow();
+    expect(prepareSpawn("npm", ["run", "dev"], "win32")).toEqual({ file: "npm.cmd run dev", args: [], shell: true });
+  });
+  it("an executable merely containing '.exe' in the middle is not treated as native", () => {
+    expect(prepareSpawn("tool.exe.cmd", ["x"], "win32").shell).toBe(true);
+    expect(prepareSpawn("my.exe-wrapper", ["x"], "win32").shell).toBe(true);
+  });
+  it("POSIX behaviour is unchanged", () => {
+    expect(prepareSpawn("/usr/bin/node", ["-e", 'a"b%'], "linux")).toEqual({ file: "/usr/bin/node", args: ["-e", 'a"b%'], shell: false });
+  });
+});

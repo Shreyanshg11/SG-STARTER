@@ -26,7 +26,8 @@ export function readJsonFile<T>(filePath: string, fallback: T, isValid?: (v: unk
     return fallback;
   }
   try {
-    const value = JSON.parse(text) as unknown;
+    // Notepad and PowerShell's Set-Content write a UTF-8 BOM, which JSON.parse rejects: read through it.
+    const value = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text) as unknown;
     if (isValid && !isValid(value)) throw new Error("unexpected shape");
     return value as T;
   } catch {
@@ -40,13 +41,33 @@ export function jsonFileExists(filePath: string): boolean {
   return fs.existsSync(filePath);
 }
 
+const RETRYABLE = new Set(["EPERM", "EBUSY", "EACCES"]);
+const sleepSync = (ms: number): void => void Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+/**
+ * Windows refuses to replace a file that another program has open (antivirus, the search indexer, a sync client) and
+ * reports EPERM/EBUSY for a moment. Retry briefly (at most ~300 ms in total); any other error, or a persistent one, is thrown.
+ */
+function renameWithRetry(from: string, to: string): void {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      fs.renameSync(from, to);
+      return;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code ?? "";
+      if (attempt >= 5 || !RETRYABLE.has(code)) throw err;
+      sleepSync(20 * (attempt + 1));
+    }
+  }
+}
+
 /** Writes JSON atomically (temp file, then rename) so a crash or power loss never leaves a half-written config. */
 export function writeJsonFile(filePath: string, data: unknown): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const tmp = `${filePath}.${process.pid}.tmp`;
   try {
     fs.writeFileSync(tmp, JSON.stringify(data, null, 2), "utf-8");
-    fs.renameSync(tmp, filePath);
+    renameWithRetry(tmp, filePath);
   } catch (err) {
     try { fs.rmSync(tmp, { force: true }); } catch { /* best effort */ }
     throw err;

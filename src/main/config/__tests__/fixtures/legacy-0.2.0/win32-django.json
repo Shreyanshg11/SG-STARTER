@@ -1,0 +1,55 @@
+{
+  "platform": "win32",
+  "scenario": "django",
+  "files": {
+    "requirements.txt": "django\n",
+    "manage.py": "#!/usr/bin/env python\nimport sys\n"
+  },
+  "config": {
+    "projectId": "345531b9-38ef-4e54-b323-458e3e0438ee",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-uKb38d",
+    "frameworkId": "django",
+    "displayName": "Django",
+    "ports": [
+      8000
+    ],
+    "startCommands": [
+      {
+        "id": "django-runserver",
+        "label": "manage.py runserver",
+        "command": ".venv\\Scripts\\python",
+        "args": [
+          "manage.py",
+          "runserver"
+        ]
+      }
+    ],
+    "installSteps": [
+      {
+        "id": "create-venv",
+        "label": "Create virtual environment",
+        "command": "python",
+        "args": [
+          "-m",
+          "venv",
+          ".venv"
+        ]
+      },
+      {
+        "id": "pip-install",
+        "label": "Install Python packages",
+        "command": ".venv\\Scripts\\pip",
+        "args": [
+          "install",
+          "-r",
+          "requirements.txt"
+        ]
+      }
+    ],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:59.339Z",
+    "terminalPreference": "integrated"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "platform": "win32",
+  "scenario": "python-script",
+  "files": {
+    "main.py": "print('hello')\n"
+  },
+  "config": {
+    "projectId": "38fa115d-4fe7-407d-a5e5-6a373f0aae1a",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-nBy0xK",
+    "frameworkId": "python-script",
+    "displayName": "Python",
+    "ports": [],
+    "startCommands": [
+      {
+        "id": "python-run",
+        "label": "python main.py",
+        "command": ".venv\\Scripts\\python",
+        "args": [
+          "main.py"
+        ]
+      }
+    ],
+    "installSteps": [
+      {
+        "id": "create-venv",
+        "label": "Create virtual environment",
+        "command": "python",
+        "args": [
+          "-m",
+          "venv",
+          ".venv"
+        ]
+      }
+    ],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:59.342Z",
+    "terminalPreference": "integrated"
+  }
+}

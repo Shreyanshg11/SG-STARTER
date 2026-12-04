@@ -8,7 +8,7 @@ You gave me the choice, so here's the reasoning:
 |---|---|---|
 | Spawning/managing npm, pip, venv, uvicorn, docker compose processes | Native Node `child_process`, mature ecosystem (`tree-kill`, `ps-tree`, `execa`) | Would need to shell out from Rust and re-implement tree-tracking; less mature for this |
 | Cross-platform process trees (kill only *this* project's processes, not all node.exe) | `tree-kill` + PID bookkeeping — well-trodden | Possible via `sysinfo` crate, more manual plumbing |
-| System metrics (CPU/RAM/disk per process) | `systeminformation` npm package, actively maintained | Needs Rust crates + custom bridging |
+| System metrics (CPU/RAM/disk per process) | Built-in OS tools (`ps`, PowerShell/CIM, `du`/`df`), no npm package | Needs Rust crates + custom bridging |
 | Bundle size / RAM footprint | Larger | Smaller |
 | Your stated preference | Explicitly first choice | Fallback |
 
@@ -93,7 +93,7 @@ I'll build and hand off one module at a time so each is reviewable and testable 
 | 4 | **Dashboard UI** | Project cards, search, pinned/recent, status indicators (static data first, wired to backend after) |
 | 5 | **Live Logs** | IPC log streaming from spawned processes to a searchable/downloadable log viewer |
 | 6 | **First-Run Wizard** | Dependency checks (Node/Python/Git/npm/pip), venv creation, install progress UI |
-| 7 | **Health Monitor** | Per-process CPU/RAM via `systeminformation`, disk usage, versions panel |
+| 7 | **Health Monitor** | Per-process CPU/RAM from the OS process table (`ps` on POSIX, PowerShell/CIM on Windows, no npm package), project size, disk space (`df`; `wmic` on Windows, which recent Windows 11 no longer ships, so it may show as unavailable there; unverified), versions panel |
 | 8 | **Quick Actions** | Open in VS Code / Cursor / folder / GitHub / terminal / browser |
 | 9 | **Auto-Update Checks** | Outdated dependency detection (`npm outdated`, `pip list --outdated`) + update button |
 | 10 | **Theming** | Dark glassmorphism, Windows 11–style visual pass across all screens |

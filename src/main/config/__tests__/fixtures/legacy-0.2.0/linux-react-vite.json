@@ -1,0 +1,44 @@
+{
+  "platform": "linux",
+  "scenario": "react-vite",
+  "files": {
+    "package.json": "{\n  \"name\": \"web\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vite build\"\n  },\n  \"dependencies\": {\n    \"react\": \"^18.3.1\"\n  },\n  \"devDependencies\": {\n    \"vite\": \"^5.4.0\"\n  }\n}",
+    "vite.config.ts": "export default {}\n",
+    "index.html": "<div id=root></div>\n"
+  },
+  "config": {
+    "projectId": "e60ca07e-2ae4-4583-bfb3-5010c70f16a0",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-rbBFWd",
+    "frameworkId": "react-vite",
+    "displayName": "React + Vite",
+    "ports": [
+      5173
+    ],
+    "startCommands": [
+      {
+        "id": "vite-dev",
+        "label": "npm run dev",
+        "command": "npm",
+        "args": [
+          "run",
+          "dev"
+        ]
+      }
+    ],
+    "installSteps": [
+      {
+        "id": "npm-install",
+        "label": "Install npm packages",
+        "command": "npm",
+        "args": [
+          "install"
+        ]
+      }
+    ],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:58.088Z",
+    "terminalPreference": "integrated"
+  }
+}

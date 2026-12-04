@@ -1,0 +1,38 @@
+{
+  "platform": "win32",
+  "scenario": "docker-compose",
+  "files": {
+    "docker-compose.yml": "services:\n  web:\n    image: nginx\n"
+  },
+  "config": {
+    "projectId": "4fafd5cf-5bd7-461b-b771-5826d9326216",
+    "projectPath": "<PROJECT_PATH>",
+    "projectName": "sggen-mOxvOH",
+    "frameworkId": "docker-compose",
+    "displayName": "Docker Compose",
+    "ports": [],
+    "startCommands": [
+      {
+        "id": "compose-up",
+        "label": "docker compose up",
+        "command": "docker",
+        "args": [
+          "compose",
+          "up"
+        ],
+        "stopCommand": {
+          "command": "docker",
+          "args": [
+            "compose",
+            "down"
+          ]
+        }
+      }
+    ],
+    "installSteps": [],
+    "pinned": false,
+    "lastRunAt": null,
+    "createdAt": "2026-11-25T10:13:59.343Z",
+    "terminalPreference": "integrated"
+  }
+}

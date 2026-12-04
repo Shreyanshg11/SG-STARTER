@@ -100,7 +100,7 @@ describe("port manager view", () => {
   });
   it("a running service shows the port it really got, not the configured one", async () => {
     const asg = new Map<string, PortAssignment[]>([["a", [{ serviceId: "vite-dev", desired: 5173, actual: 5180, changed: true, failed: false, reason: "", owner: null }]]]);
-    const rows = await buildPortsOverview(items.slice(0, 1), asg, () => true, usage({ 5180: { pid: 1, name: "node" } }));
+    const rows = await buildPortsOverview(items.slice(0, 1), asg, () => true, usage({ 5180: { pid: 4242, name: "node" } }));
     expect(rows[0]).toMatchObject({ desired: 5173, port: 5180, running: true, inUse: true });
   });
   it("inspects in chunks of 20 ports (the IPC limit) and handles services without a port", async () => {

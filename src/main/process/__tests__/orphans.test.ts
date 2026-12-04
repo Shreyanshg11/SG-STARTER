@@ -29,7 +29,7 @@ describe("process registry", () => {
   });
   it("works without a file (in-memory)", () => {
     const r = new ProcessRegistry(null);
-    r.record(tp(1));
+    r.record(tp(4321));
     expect(r.list()).toHaveLength(1);
   });
 });
@@ -137,8 +137,8 @@ describe("process table and process trees", () => {
     const rows = parsePs(PS);
     expect(descendantsOf(rows, [100]).sort()).toEqual([100, 101]);
     expect(descendantsOf(rows, [999])).toEqual([]);
-    const cyc: ProcRow[] = [{ pid: 1, ppid: 2, cpu: 0, rssKB: 0 }, { pid: 2, ppid: 1, cpu: 0, rssKB: 0 }];
-    expect(descendantsOf(cyc, [1]).sort()).toEqual([1, 2]);
+    const cyc: ProcRow[] = [{ pid: 20, ppid: 21, cpu: 0, rssKB: 0 }, { pid: 21, ppid: 20, cpu: 0, rssKB: 0 }];
+    expect(descendantsOf(cyc, [20]).sort()).toEqual([20, 21]);
   });
   it("usage is summed over the whole tree (a launcher such as npm is not the server it starts)", () => {
     expect(treeUsage(parsePs(PS), [100])).toEqual({ cpuPercent: 16, memoryMB: 70, pids: expect.arrayContaining([100, 101]) });

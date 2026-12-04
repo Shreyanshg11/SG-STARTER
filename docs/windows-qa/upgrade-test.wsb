@@ -1,0 +1,22 @@
+<!-- Windows Sandbox config for the isolated 0.2.0 -> 0.3.0 upgrade test. Nothing in it can reach your real profile:
+     the sandbox is a disposable VM, networking is off, and the only host folders are the two below.
+     Prepare on the host (see README.md), then double-click this file. -->
+<Configuration>
+  <VGpu>Disable</VGpu>
+  <Networking>Disable</Networking>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>C:\SG-upgrade-test\in</HostFolder>
+      <SandboxFolder>C:\in</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>C:\SG-upgrade-test\out</HostFolder>
+      <SandboxFolder>C:\out</SandboxFolder>
+      <ReadOnly>false</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>powershell -ExecutionPolicy Bypass -File C:\in\upgrade-test.ps1</Command>
+  </LogonCommand>
+</Configuration>

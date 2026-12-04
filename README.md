@@ -1,5 +1,7 @@
 # SG Starter
 
+Website: https://shreyanshg11.github.io/SG-STARTER/ | Source: https://github.com/Shreyanshg11/SG-STARTER
+
 A Windows desktop app that finds your local dev projects, installs what they need and starts, stops and monitors
 them from one dashboard, with a trust model so a project you just downloaded cannot run anything until you approve it.
 
@@ -12,7 +14,7 @@ them from one dashboard, with a trust model so a project you just downloaded can
 - **Logs** per service (ANSI colors removed, size capped), health checks, CPU/RAM, update checks, system tray, pinned projects.
 
 ## Install
-Download `SG_Starter_Setup_0.3.0.exe` from the Releases page and run it. Installing over an existing SG Starter keeps your data in `%USERPROFILE%\.sgstarter`.
+When a release is published, download `SG_Starter_Setup_0.3.0.exe` and verify its SHA-256 against the checksum on the Releases page, then run it. Upgrading an existing SG Starter installation has **not been verified on Windows**. The installer is designed to leave your data alone (`%USERPROFILE%\.sgstarter`, each project's `.sgstarter` folder and `%APPDATA%\sg-starter` all live outside the install folder), but that is untested: back those folders up first and read [RELEASE_NOTES.md](RELEASE_NOTES.md).
 The installer is **not code-signed yet**, so Windows SmartScreen will warn ("More info" > "Run anyway").
 
 ## Build from source
@@ -35,6 +37,9 @@ Live reload: set `SG_STARTER_DEV=1`, run `npm run dev`, then `npm start` (the de
 
 Details: [docs/SECURITY.md](docs/SECURITY.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), developer notes in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
+## Verifying a build on Windows
+`powershell -ExecutionPolicy Bypass -File docs\windows-qa\run-qa.ps1` runs install, typecheck, tests, build, audits and a real-process smoke test. An isolated upgrade test for Windows Sandbox is in [docs/windows-qa](docs/windows-qa/README.md).
+
 ## Known limitations
 - Windows behaviour (installer, upgrade, tray, junctions, `taskkill`) has not yet been verified on real Windows machines; see RELEASE_NOTES.md.
 - No code signing; no lint configuration (TypeScript strict checks only).
@@ -42,4 +47,4 @@ Details: [docs/SECURITY.md](docs/SECURITY.md), [docs/ARCHITECTURE.md](docs/ARCHI
 - Screenshots are not included yet.
 
 ## License
-See the repository for license information.
+MIT. See [LICENSE](LICENSE). Security reports: see [SECURITY.md](SECURITY.md).

@@ -2,7 +2,7 @@ import { BrowserWindow, dialog, ipcMain } from "electron";
 import * as path from "node:path";
 import type { AppSettings, ProjectConfig } from "../shared/types";
 import type { OpenProjectResult } from "../preload/preload";
-import { readProjectConfig, writeProjectConfig } from "./config/projectConfig";
+import { readProjectConfig } from "./config/projectConfig";
 import { getSettings, updateSettings } from "./config/settings";
 import { cloneRepo } from "./extras/gitClone";
 import { exportProjectZip } from "./extras/exportZip";
@@ -16,7 +16,7 @@ import { reviewAndApprove } from "./security/approval";
 import { buildPythonCompatReport } from "./setup/pythonCompat";
 import { resolveInsideProject } from "./utils/pathKey";
 import type { InstallFailure } from "../shared/types";
-import { formatCommands, parseCommands } from "./extras/commandText";
+import { getEditorText, saveEditorText } from "./extras/commandsEditor";
 
 export interface ExtraDeps {
   activeProjectPorts: Map<string, number[]>;
@@ -68,29 +68,11 @@ export function registerExtraIpc(deps: ExtraDeps): void {
     }
   });
 
-  ipcMain.handle("commands:get", (_e, projectPath: string) => {
-    const c = readProjectConfig(assertRegisteredProject(projectPath));
-    if (!c) return null;
-    return { startText: formatCommands(c.startCommands), installText: formatCommands(c.installSteps), ports: c.ports.join(", ") };
-  });
+  ipcMain.handle("commands:get", (_e, projectPath: string) => getEditorText(assertRegisteredProject(projectPath)));
   ipcMain.handle(
     "commands:save",
-    (_e, a: { projectPath: string; startText: string; installText: string; ports: string }): ProjectConfig | { error: string } => {
-      const projectPath = assertRegisteredProject(a.projectPath);
-      const c = readProjectConfig(projectPath);
-      if (!c) return { error: "Project config not found." };
-      const startCommands = parseCommands(a.startText, c.startCommands, "start");
-      if (startCommands.length === 0) return { error: "Add at least one start command." };
-      const ports = a.ports
-        .split(/[,\s]+/)
-        .filter(Boolean)
-        .map(Number);
-      if (ports.some((p) => !Number.isInteger(p) || p < 1 || p > 65535)) return { error: "Ports must be numbers between 1 and 65535." };
-      const next: ProjectConfig = { ...c, startCommands, installSteps: parseCommands(a.installText, c.installSteps, "install"), ports };
-      writeProjectConfig(projectPath, next);
-      // Not auto-approved: edited commands are re-reviewed in the native dialog on the next Start.
-      return next;
-    }
+    (_e, a: { projectPath: string; startText: string; installText: string; ports: string }): ProjectConfig | { error: string } =>
+      saveEditorText(assertRegisteredProject(a.projectPath), a)
   );
 
   // The renderer can only ask for the review dialog; approval happens in the main process after a native confirmation.

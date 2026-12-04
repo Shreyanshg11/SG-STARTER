@@ -42,11 +42,27 @@ export interface PreparedSpawn {
 
 /**
  * Single place that decides how to launch a child process.
- * POSIX: direct exec, no shell. Windows: one pre-quoted command line run through cmd.exe
- * (needed for npm.cmd etc.), so nothing relies on Node joining args unquoted.
+ * POSIX: direct exec, no shell. Windows: an explicit .exe/.com is executed directly (no shell); everything else
+ * (npm.cmd, bare names that may be .cmd/.bat shims) is one pre-quoted command line run through cmd.exe, so nothing
+ * relies on Node joining args unquoted and unsafe characters are refused.
  */
+/** A real executable named explicitly (node.exe, C:\\...\\python.exe): Windows can start it without cmd.exe. */
+const isNativeExecutable = (command: string): boolean => /\.(exe|com)$/i.test(command);
+
 export function prepareSpawn(command: string, args: string[], platform: NodeJS.Platform = process.platform): PreparedSpawn {
   if (platform !== "win32") return { file: command, args, shell: false };
-  const line = [resolveCommand(command, platform), ...args].map(quoteWinArg).join(" ");
+  // No shell means nothing for cmd.exe to interpret: arguments (quotes, %, &, newlines) reach the program as plain
+  // data, quoted by Node's own CreateProcess rules. Only a NUL byte can never be passed.
+  if (isNativeExecutable(command)) {
+    if (args.some((a) => a.includes("\0")) || command.includes("\0")) throw new Error("Refusing to run: argument contains a NUL character");
+    return { file: command, args, shell: false };
+  }
+  let line: string;
+  try {
+    line = [resolveCommand(command, platform), ...args].map(quoteWinArg).join(" ");
+  } catch (err) {
+    // Say WHICH command was refused: only an explicit .exe/.com runs without cmd.exe, bare names and shims are quoted.
+    throw new Error(`${(err as Error).message} (command: ${JSON.stringify(command)}; only an explicit .exe/.com path runs without cmd.exe)`);
+  }
   return { file: line, args: [], shell: true };
 }

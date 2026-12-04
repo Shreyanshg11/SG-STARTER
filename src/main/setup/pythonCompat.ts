@@ -162,7 +162,8 @@ export function detectPythonRuntimes(exec: Exec = defaultExec, platform: NodeJS.
     const m = out?.match(/Python (\d+)\.(\d+)\.(\d+)/);
     if (m && !found.has(`${m[1]}.${m[2]}`)) found.set(`${m[1]}.${m[2]}`, { version: `${m[1]}.${m[2]}.${m[3]}`, command });
   };
-  for (const c of ["python3", "python"]) add(exec(c, ["--version"]), c);
+  // On Windows "python3" is normally the Microsoft Store stub (opens the Store instead of running Python): try it last.
+  for (const c of process.platform === "win32" ? ["python", "python3"] : ["python3", "python"]) add(exec(c, ["--version"]), c);
   if (platform === "win32") {
     const minors = new Set([...(exec("py", ["-0p"]) ?? "").matchAll(/-(?:V:)?(\d+\.\d+)/g)].map((m) => m[1]));
     for (const minor of minors) add(exec("py", [`-${minor}`, "--version"]), `py -${minor}`);
