@@ -56,7 +56,7 @@ a{color:var(--accent)}
   </header>
 
   <div class="hero">
-    <span class="badge">Pre-release: not yet tested on Windows</span>
+    <span class="badge">Pre-release: Windows automated QA passed, installer and upgrade testing pending</span>
     <h1>Run all your local dev projects from one place.</h1>
     <p>SG Starter is a Windows desktop app that finds your projects, installs what they need, starts and stops them, and asks you before it runs anything.</p>
     <a class="btn" href="#download">Downloads (not available yet)</a><a class="btn alt" href="#security">How it keeps you safe</a>
@@ -90,43 +90,39 @@ a{color:var(--accent)}
 
   <section id="download">
     <h2>Downloads</h2>
-    <div class="note"><strong>Nothing is published yet.</strong> Both buttons below stay disabled until a verified release exists and its address is set in this file. This is pre-release software and it has <strong>not been tested on Windows</strong>.</div>
+    <div class="note"><strong>Nothing is published yet.</strong> The installer button below stays disabled until a verified GitHub Release exists and its address is set in this file. This is pre-release software: Windows automated QA has passed, but the installer has not been installed or launched, and <strong>Windows upgrade testing is still pending</strong>.</div>
+    <h3>Download SG Starter</h3>
+    <p>Downloads will be hosted through <a href="https://github.com/Shreyanshg11/SG-STARTER/releases">GitHub Releases</a>. Each release will list the installer together with its SHA-256 checksum. Until a verified release URL is set in this file, the download button stays disabled.</p>
     <div class="grid">
       <div class="card">
         <h3>Installer (NSIS)</h3>
         <p>The normal way to install: Start menu and desktop shortcuts and an uninstaller.</p>
-        <p><strong>Status:</strong> not built yet.</p>
+        <p><strong>Status:</strong> version 0.3.0 built and package checks passed, but not installed or launched yet. Windows upgrade testing is pending.</p>
         <p><a class="btn" id="dl-installer" href="#download" aria-disabled="true" role="button">Installer: not available</a></p>
       </div>
-      <div class="card">
-        <h3>Portable EXE</h3>
-        <p>One file you can run without installing. It unpacks itself to a temporary folder every time it starts, so it starts more slowly. It adds no shortcuts and has no uninstaller.</p>
-        <p><strong>Status:</strong> built, but never launched on Windows.</p>
-        <p><a class="btn" id="dl-portable" href="#download" aria-disabled="true" role="button">Portable EXE: not available</a></p>
-      </div>
     </div>
-    <h3 style="margin-top:22px">Before you run either one</h3>
+    <h3 style="margin-top:22px">Before you run the installer</h3>
     <ol class="steps">
       <li>Check the file’s checksum in PowerShell and compare it with the value published next to the download:
         <pre>(Get-FileHash .\&lt;file-name&gt;.exe -Algorithm SHA256).Hash.ToLower()</pre></li>
-      <li>Both files are <strong>not code-signed</strong>, so Windows SmartScreen will show “Windows protected your PC”. Only after the checksum matches, choose <em>More info</em>, then <em>Run anyway</em>. Antivirus programs can be more suspicious of self-extracting programs such as the portable EXE.</li>
-      <li>Both store their data in the same places: <code>%USERPROFILE%\.sgstarter</code> and <code>%APPDATA%\sg-starter</code>. Until Windows testing is finished, try them in a virtual machine or Windows Sandbox, or back those two folders up first.</li>
+      <li>The installer is <strong>not code-signed</strong>, so Windows SmartScreen will show “Windows protected your PC”. Only after the checksum matches, choose <em>More info</em>, then <em>Run anyway</em>. Unsigned installers can also trigger extra antivirus warnings.</li>
+      <li>The installer stores its data in these places: <code>%USERPROFILE%\.sgstarter</code> and <code>%APPDATA%\sg-starter</code>. Until Windows testing is finished, try them in a virtual machine or Windows Sandbox, or back those two folders up first.</li>
     </ol>
-    <div class="note">Instructions for upgrading an existing installation are not published because that has not been tested yet.</div>
+    <div class="note"><strong>Windows upgrade testing is still pending.</strong> Instructions for upgrading an existing installation are not published until that has been tested.</div>
   </section>
 
   <section id="status">
     <h2>Honest status</h2>
     <div class="table-wrap"><table>
       <tr><th>Area</th><th>Status</th></tr>
-      <tr><td>Automated tests, typecheck and production build (Linux)</td><td>Passing</td></tr>
+      <tr><td>Windows QA: automated tests</td><td>1061 passed, 30 skipped, 0 failed</td></tr>
+      <tr><td>Windows QA: typecheck, build, production audit, real process smoke test</td><td>Passed</td></tr>
       <tr><td>Shipped dependency audit</td><td>0 known vulnerabilities</td></tr>
-      <tr><td>Windows testing (tests, real process handling, installer, upgrades)</td><td>Not done yet</td></tr>
-      <tr><td>Portable EXE</td><td>Built, never launched on Windows</td></tr>
-      <tr><td>NSIS installer</td><td>Not built yet</td></tr>
+      <tr><td>Windows installer, launch, upgrade and uninstall testing</td><td>Pending (upgrade testing not done)</td></tr>
+      <tr><td>NSIS installer 0.3.0</td><td>Built, package checks passed, NOT installed or launched</td></tr>
       <tr><td>Code signing</td><td>Not signed</td></tr>
     </table></div>
-    <p style="color:var(--muted);font-size:15px">This page describes how the app is designed to behave. Behaviour on Windows has not been verified yet.</p>
+    <p style="color:var(--muted);font-size:15px">Windows automated QA has passed. Installed behaviour, upgrades and uninstalling have not been verified on Windows yet.</p>
   </section>
 
   <section id="faq">
@@ -137,12 +133,11 @@ a{color:var(--accent)}
     <details><summary>Why does Windows warn me?</summary><p>The files are not code-signed. Signing needs a purchased certificate, which is not set up. Until then, only run a download whose checksum matches the published one.</p></details>
   </section>
 
-  <footer><a href="https://github.com/Shreyanshg11/SG-STARTER">Source code (MIT license)</a> &middot; <a href="https://github.com/Shreyanshg11/SG-STARTER/security/advisories/new">Report a vulnerability</a><br>SG Starter 0.3.0, pre-release. Not tested on Windows. Set the download addresses in this file only after a verified release exists.</footer>
+  <footer><a href="https://github.com/Shreyanshg11/SG-STARTER">Source code (MIT license)</a> &middot; <a href="https://github.com/Shreyanshg11/SG-STARTER/security/advisories/new">Report a vulnerability</a><br>SG Starter 0.3.0, pre-release. Windows automated QA passed; installer and upgrade testing pending. Set the download addresses in this file only after a verified release exists.</footer>
 </div>
 <script>
 /* Leave these empty until a VERIFIED release exists. Then set them to the real file addresses; only then do the buttons switch on. */
 var INSTALLER_URL = "";
-var PORTABLE_URL = "";
 (function () {
   function wire(id, url, label) {
     var a = document.getElementById(id);
@@ -150,7 +145,6 @@ var PORTABLE_URL = "";
     else { a.addEventListener("click", function (e) { e.preventDefault(); }); }
   }
   wire("dl-installer", INSTALLER_URL, "Download the installer");
-  wire("dl-portable", PORTABLE_URL, "Download the portable EXE");
 })();
 </script>
 </body>
