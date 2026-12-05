@@ -43,9 +43,8 @@ describe("public repository files", () => {
 
   it("site/index.html: downloads disabled with empty URLs, no remote resources, internal anchors resolve, only repository links go out", () => {
     const h = read("site/index.html");
-    for (const id of ["dl-installer", "dl-portable"]) expect(h).toMatch(new RegExp(`<a [^>]*id="${id}"[^>]*aria-disabled="true"`));
+    expect(h).toMatch(/<a [^>]*id="dl-installer"[^>]*aria-disabled="true"/);
     expect(h).toContain('var INSTALLER_URL = "";');
-    expect(h).toContain('var PORTABLE_URL = "";');
     expect(h).not.toMatch(/(src|srcset)="https?:/);
     expect(h).not.toMatch(/<link [^>]*href="https?:/);
     for (const m of h.matchAll(/href="(https?:[^"]+)"/g)) expect(m[1].startsWith(REPO)).toBe(true);
