@@ -1,107 +1,61 @@
-# SG Starter — Architecture & Implementation Roadmap
+# SG Starter architecture
 
-## 1. Stack decision: Electron, not Tauri
+SG Starter is an Electron + React + TypeScript desktop app. It spawns and supervises other projects' dev servers, so
+Node's `child_process` ecosystem was a better fit than Tauri for process trees, `npm`/`pip`/`docker` orchestration
+and per-process metrics (`systeminformation`).
 
-You gave me the choice, so here's the reasoning:
-
-| Concern | Electron | Tauri |
-|---|---|---|
-| Spawning/managing npm, pip, venv, uvicorn, docker compose processes | Native Node `child_process`, mature ecosystem (`tree-kill`, `ps-tree`, `execa`) | Would need to shell out from Rust and re-implement tree-tracking; less mature for this |
-| Cross-platform process trees (kill only *this* project's processes, not all node.exe) | `tree-kill` + PID bookkeeping — well-trodden | Possible via `sysinfo` crate, more manual plumbing |
-| System metrics (CPU/RAM/disk per process) | Built-in OS tools (`ps`, PowerShell/CIM, `du`/`df`), no npm package | Needs Rust crates + custom bridging |
-| Bundle size / RAM footprint | Larger | Smaller |
-| Your stated preference | Explicitly first choice | Fallback |
-
-**Verdict: Electron + React + TypeScript.** The whole app is fundamentally "spawn and supervise other people's dev-server processes," and Node's process ecosystem is the more natural, better-supported fit. Tauri's main edge (smaller/faster) doesn't outweigh the process-management maturity gap for this specific use case.
-
-## 2. High-level architecture
-
+## Overview
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                        Electron Main Process                 │
-│  ┌───────────────┐  ┌────────────────┐  ┌──────────────────┐ │
-│  │ Project        │  │ Detection       │  │ Process           │ │
-│  │ Registry       │  │ Engine          │  │ Manager           │ │
-│  │ (global config)│  │ (plugin system) │  │ (spawn/kill trees)│ │
-│  └───────────────┘  └────────────────┘  └──────────────────┘ │
-│  ┌───────────────┐  ┌────────────────┐  ┌──────────────────┐ │
-│  │ Port Manager   │  │ Health Monitor  │  │ Log Service        │ │
-│  │                │  │ (CPU/RAM/disk)  │  │ (stream + persist) │ │
-│  └───────────────┘  └────────────────┘  └──────────────────┘ │
-│                         IPC Bridge (contextBridge, typed)      │
-└─────────────────────────────────────────────────────────────┘
-                                │
-┌─────────────────────────────────────────────────────────────┐
-│                     Renderer (React + TS)                     │
-│  Dashboard │ Project Cards │ Search │ Log Viewer │ Health Panel│
-│  Settings  │ First-Run Wizard │ Quick Actions                 │
-└─────────────────────────────────────────────────────────────┘
+Electron main process (src/main)               Renderer (src/renderer, React)
+  detection   framework detectors + engine       dashboard, project views, settings
+  config      registry, settings, project config logs, ports, health and setup views
+  security    trust review, fingerprints, policy
+  process     spawn, stop, process tree, orphans
+  ports       port allocation and env sync
+  health      health checks and metrics
+  logs        capped, redacted per service logs
+  setup       dependency checks and installs
+  actions     quick actions
+  archive     ZIP handling
+  extras      optional helpers (for example tunnels)
+  ipc*        typed IPC exposed through contextBridge
 ```
+Shared types and helpers (ANSI stripping, env masking) live in `src/shared`.
 
-### 2.1 Plugin (detector) architecture
+## Detection
+Each framework has its own detector in `src/main/detection/detectors`. The engine runs them against a project folder
+and picks the best match. Composite detection combines a frontend and a backend (for example React + FastAPI) into one
+project with independent services. Detection only reads files; it never runs anything. Tests live in
+`src/main/detection/__tests__`.
 
-Every framework is a self-contained plugin implementing one interface:
+## Process management
+- Launched PIDs are recorded in `~/.sgstarter/running.json`.
+- Stop walks the process tree of that project's own processes only. There is no blanket kill of `node` or `python`.
+- After a crash, a leftover is reported only if the PID is alive and its OS start time matches the recorded launch.
+- A single-instance lock prevents two windows from competing over ports and processes.
 
-```ts
-interface FrameworkDetector {
-  id: string;                 // "react-vite", "fastapi", "nextjs", ...
-  priority: number;            // resolves conflicts when multiple match
-  detect(projectPath: string): Promise<DetectionResult | null>;
-  getInstallSteps(ctx: ProjectContext): InstallStep[];
-  getStartCommand(ctx: ProjectContext): StartCommand;
-  getDefaultPorts(ctx: ProjectContext): number[];
-}
+## Ports
+All services of a project are allocated together. A configured port is kept if free, otherwise the next free port is
+used. Frontend URLs are kept in sync with the backend's real port. Nothing is killed to free a port.
+
+## Data layout
 ```
-
-The Detection Engine loads all plugins from a `detectors/` directory, runs them concurrently against a project folder, and takes the highest-priority match (e.g., a folder with both `package.json` and `requirements.txt` resolves to "React + FastAPI" via a composite detector rather than two separate ones fighting for it).
-
-Adding a new framework later = drop in one new file implementing the interface. No changes to core needed.
-
-### 2.2 Data layout
-
+~/.sgstarter/
+  global-config.json     registered projects, trust approvals, settings
+  running.json           launched PIDs for orphan detection
+<project>/.sgstarter/
+  config.json            detected framework, commands, ports
+  logs/                  per service logs (size capped)
 ```
-~/.sgstarter/                     # global app data
-  global-config.json              # registered projects, recents, pinned, settings
-  logs/app.log
+The window's own profile is stored in `%APPDATA%\sg-starter`.
 
-<any-project>/.sgstarter/         # per-project, created on first run
-  config.json                     # detected framework, commands, ports, terminal prefs
-  history.json                    # run history, timestamps, durations
-  logs/
-    backend.log
-    frontend.log
-    system.log
-```
+## Security
+Project folders are untrusted input. See [SECURITY.md](SECURITY.md) for the trust model, install restrictions, path
+checks, window hardening and the IPC audit.
 
-### 2.3 Process management model
+## Adding a framework
+Add a detector file in `src/main/detection/detectors`, register it with the engine and add a test beside the existing
+ones in `src/main/detection/__tests__`.
 
-- Every spawned process is registered in an in-memory `ProcessRegistry` keyed by `projectId`.
-- On spawn, Node's `child_process.spawn` is used with `detached` process groups (Windows: `taskkill /T /F /PID` semantics via a tree-kill equivalent) so the *entire* subtree (e.g., `npm run dev` → spawns `vite`) is tracked.
-- **Stop** walks that specific tree and kills only those PIDs — never a blanket "kill all node.exe/python.exe."
-- Port Manager checks `net.createServer().listen()` availability before start; on conflict, picks the next free port and, if the framework has a dev-server proxy config (e.g. Vite proxy to a FastAPI backend), rewrites it before launch.
-
-## 3. Implementation roadmap (module-by-module)
-
-I'll build and hand off one module at a time so each is reviewable and testable in isolation, rather than one giant drop.
-
-| Phase | Module | Deliverable |
-|---|---|---|
-| 0 | **Scaffolding** | Electron + React + TS project skeleton, build tooling (electron-builder, vite for renderer), lint/format config, folder structure |
-| 1 | **Detection Engine** | Plugin interface + 4 initial detectors: React+Vite, Next.js, FastAPI, Express |
-| 2 | **Process Manager** | Spawn/stop with PID-tree tracking, cross-platform kill logic |
-| 3 | **Config & Registry** | `.sgstarter/` read/write, global registry, recents/pinned persistence |
-| 4 | **Dashboard UI** | Project cards, search, pinned/recent, status indicators (static data first, wired to backend after) |
-| 5 | **Live Logs** | IPC log streaming from spawned processes to a searchable/downloadable log viewer |
-| 6 | **First-Run Wizard** | Dependency checks (Node/Python/Git/npm/pip), venv creation, install progress UI |
-| 7 | **Health Monitor** | Per-process CPU/RAM from the OS process table (`ps` on POSIX, PowerShell/CIM on Windows, no npm package), project size, disk space (`df`; `wmic` on Windows, which recent Windows 11 no longer ships, so it may show as unavailable there; unverified), versions panel |
-| 8 | **Quick Actions** | Open in VS Code / Cursor / folder / GitHub / terminal / browser |
-| 9 | **Auto-Update Checks** | Outdated dependency detection (`npm outdated`, `pip list --outdated`) + update button |
-| 10 | **Theming** | Dark glassmorphism, Windows 11–style visual pass across all screens |
-| 11 | **Packaging** | electron-builder config, installer, auto-update channel (optional) |
-| Future | **Extended plugins** | Docker/Compose, Kubernetes, Ollama/LLM servers, Supabase, Firebase, local DB detectors |
-
-Each phase will land as working code with its own short README section and, once you have a git repo, would map to its own commit/PR.
-
-## 4. Suggested first step
-
-Phase 0 + Phase 1 together give you something real to look at fast: a running Electron shell that can point at a folder and correctly print "this is a React+Vite project" / "this is a FastAPI project" etc. Everything else builds on top of that.
+## Build, test and release
+See [DEVELOPMENT.md](DEVELOPMENT.md), [DEPLOYMENT.md](DEPLOYMENT.md) and [windows-qa/README.md](windows-qa/README.md).

@@ -1,4 +1,4 @@
-# SG Starter security model (0.3.0 work in progress)
+# SG Starter security model (0.3.0)
 
 A project folder is **untrusted input**. Anything inside it (its `.sgstarter/config.json`, `package.json`, scripts,
 symlinks, `.env`) may have been written by someone else.

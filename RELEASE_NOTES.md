@@ -1,8 +1,8 @@
 # SG Starter 0.3.0 release notes
 
 ## Status: release candidate - NOT released
-Verified on Linux (full test suite, typecheck, production build, production audit, packaged app contents, reproducible build).
-**Not yet verified on real Windows:** the NSIS installer, in-place upgrade from 0.2.0, uninstall/reinstall, tray, real `taskkill`/orphan handling, junction protection and the Commands editor flow. Tools to verify them are in `docs/windows-qa`.
+Automated checks pass: typecheck, production build and `npm audit --omit=dev` (0 vulnerabilities); the post-cleanup suite of 1085 tests passes on Linux. The previous Windows QA run (before the portable tooling was removed) gave 1061 passed, 30 skipped and 0 failed (POSIX-only and symlink tests skip there), and its real-process smoke test passed; it has not been re-run on the cleaned code. The CI installer artifact was built and its SHA-256 verified, and a Windows Defender scan reported no detections.
+**Still pending (needs an isolated Windows VM):** fresh install, in-place upgrade from 0.2.0 and uninstall/reinstall of the NSIS installer, plus manual checks of the tray, orphan banner and Commands editor flow. The installer is unsigned and has not been installed or launched. Do not publish a release until these pass.
 
 ## Upgrading from 0.2.0
 - Run the installer over the existing one with the **same scope and folder** (all users = `C:\Program Files\SG Starter`; per user = `%LOCALAPPDATA%\Programs\SG Starter`). Choosing the other scope would create a second installation.
@@ -20,7 +20,6 @@ The installer is **not code-signed**. Windows Defender SmartScreen shows "Window
 - Development-only advisories remain in electron-builder 24, vitest 2 and the vite/esbuild dev server (17 in total); production dependencies report 0.
 - Dev live-reload mode (`SG_STARTER_DEV=1`) is not production-tested and likely needs a relaxed CSP.
 - Only the `en-US` Chromium language pack is bundled: Chromium's own built-in strings (for example the right-click menu) are always English. The app's own text was already English-only.
-- The portable EXE is a self-extracting file: it unpacks to a temporary folder on every launch (slower start), adds no shortcuts and has no uninstaller. It is not an upgrade of an installed copy and uses the same data folders. Built but never launched on Windows.
 - A UNC (network) project path cannot be the working folder of "Open Terminal" (a `cmd.exe` limitation).
 
 See CHANGELOG.md for the full list of changes.
