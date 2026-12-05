@@ -3,7 +3,7 @@
 All notable changes to SG Starter. Format follows Keep a Changelog; versions follow SemVer.
 
 ## [0.3.0] - unreleased (release candidate)
-Not released: Windows installer, upgrade and process behaviour still await verification on real Windows (see RELEASE_NOTES.md).
+Not released: Windows automated QA has passed; fresh-install, upgrade and uninstall testing of the installer still awaits an isolated Windows VM (see RELEASE_NOTES.md).
 
 ### Added
 - Project trust model: one-time native review of the exact commands, scripts, manifests, lockfiles and existing environments; any change asks again.
@@ -12,7 +12,7 @@ Not released: Windows installer, upgrade and process behaviour still await verif
 - Restricted dependency installs (`--ignore-scripts`, binary wheels only) unless install scripts are approved; failure classification and retry.
 - Dependency update check/run for approved projects only; tunnels; environment editor; setup wizard; health checks; tray and pinned auto-start.
 - Error boundary and load-failure dialog instead of a blank window.
-- Windows QA tooling in `docs/windows-qa`: full QA runner, real-process smoke test, isolated Sandbox upgrade test (refuses to run outside Windows Sandbox), gated installer build script, isolated portable-EXE test, step-by-step instructions. Parsed with the real PowerShell parser and run under PowerShell 7 on Linux; not yet run on Windows.
+- Windows QA tooling in `docs/windows-qa`: full QA runner, real-process smoke test, isolated Sandbox upgrade test (refuses to run outside Windows Sandbox), gated installer build script
 
 ### Changed
 - Electron 31 -> 45.4.1; `adm-zip` 0.6.1 (shipped dependencies report 0 vulnerabilities).

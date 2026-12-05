@@ -1,7 +1,7 @@
 # Deployment: from this source to a GitHub release
 
 Do not run any of this until the Windows checks in `docs/windows-qa` have passed and you approve the release.
-Nothing here has been executed by the author of this batch (no push, no tag, no release).
+Status: automated Windows QA has passed. Fresh-install, upgrade and uninstall testing in an isolated Windows VM is still pending and must pass first. No tag has been pushed and no release has been published.
 
 ## 1. Verify on Windows
 ```powershell

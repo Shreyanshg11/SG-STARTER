@@ -8,7 +8,7 @@ Please report vulnerabilities **privately**. Do not open a public issue.
 2. Describe what you found, the steps to reproduce it and the version (see `package.json`).
 
 ## Supported versions
-Only the latest 0.3.x release receives security fixes. 0.3.0 is a pre-release and has not yet been verified on Windows.
+Only the latest 0.3.x release receives security fixes. 0.3.0 is a pre-release: Windows automated QA has passed, but fresh-install, upgrade and uninstall testing is pending.
 
 ## Scope
 How the app protects you (project approval, restricted installs, path checks, process ownership) is described in [docs/SECURITY.md](docs/SECURITY.md). Reports about those protections being bypassed are especially welcome.

@@ -6,7 +6,6 @@
 | `process-smoke.js` | Real launch/stop/taskkill/orphan/junction checks against the built code. Also runs on Linux/macOS. |
 | `upgrade-test.wsb`, `upgrade-test.ps1` | Isolated 0.2.0 -> 0.3.0 upgrade, uninstall and reinstall test inside Windows Sandbox (refuses to run anywhere else). |
 | `build-installer.ps1` | Builds the UNSIGNED NSIS installer only after a passing QA run, then audits the package and writes a report. |
-| `portable-test.ps1`, `portable-test.wsb` | Isolated test of the portable EXE inside Windows Sandbox (screenshot included; refuses to run elsewhere). |
 | `WINDOWS-QA-INSTRUCTIONS.md` | The exact runbook, in order, with expected results and what to send. |
 | `UPGRADE-TEST-INSTRUCTIONS.md` | Step-by-step isolated upgrade test with prerequisites and safety notes. |
 
@@ -22,4 +21,4 @@ Copy-Item <path>\SG_Starter_Setup_0.2.0.exe, <path>\SG_Starter_Setup_0.3.0.exe C
 Start-Process docs\windows-qa\upgrade-test.wsb
 ```
 The report appears in `C:\SG-upgrade-test\out\report.txt`. Nothing in the sandbox can reach your real profile or installation.
-The scripts parse cleanly with the real PowerShell parser and were executed under PowerShell 7 on Linux (run-qa.ps1 fully; the Sandbox script's guard, seeding and helpers). They have NOT been run on Windows.
+`run-qa.ps1`, `process-smoke.js` and `build-installer.ps1` have been run on Windows (automated QA passed: 1061 tests passed, 30 skipped, 0 failed). `upgrade-test.ps1` has NOT been run: it only runs inside Windows Sandbox (Windows Pro or Enterprise), so fresh-install, upgrade and uninstall testing is pending an isolated Windows VM.

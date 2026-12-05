@@ -41,7 +41,7 @@ Details: [docs/SECURITY.md](docs/SECURITY.md), [docs/ARCHITECTURE.md](docs/ARCHI
 `powershell -ExecutionPolicy Bypass -File docs\windows-qa\run-qa.ps1` runs install, typecheck, tests, build, audits and a real-process smoke test. An isolated upgrade test for Windows Sandbox is in [docs/windows-qa](docs/windows-qa/README.md).
 
 ## Known limitations
-- Windows behaviour (installer, upgrade, tray, junctions, `taskkill`) has not yet been verified on real Windows machines; see RELEASE_NOTES.md.
+- Windows automated QA has passed (tests, build, real-process smoke test). Installer fresh-install, upgrade and uninstall testing is pending an isolated Windows VM; see RELEASE_NOTES.md.
 - No code signing; no lint configuration (TypeScript strict checks only).
 - Some build-tool dependencies (electron-builder 24, vitest 2) have advisories that do not ship in the app.
 - Screenshots are not included yet.

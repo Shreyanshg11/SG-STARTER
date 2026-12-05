@@ -6,8 +6,8 @@ import * as path from "node:path";
 // actually found in review (a helper named like a built-in alias, a missing sandbox guard) so they cannot come back.
 const dir = path.resolve(__dirname, "../../../docs/windows-qa");
 const read = (f: string) => fs.readFileSync(path.join(dir, f), "utf-8");
-const scripts = ["run-qa.ps1", "upgrade-test.ps1", "build-installer.ps1", "portable-test.ps1"];
-const sandboxScripts = ["upgrade-test.ps1", "portable-test.ps1"];
+const scripts = ["run-qa.ps1", "upgrade-test.ps1", "build-installer.ps1"];
+const sandboxScripts = ["upgrade-test.ps1"];
 
 /** Built-in aliases of Windows PowerShell 5.1 / 7 that a user-defined function would silently lose to (aliases win over functions). */
 const ALIASES = new Set(["r", "h", "history", "ls", "dir", "cd", "cp", "copy", "mv", "move", "rm", "del", "ri", "rd", "md", "cat", "type", "echo", "write", "ps", "kill", "sleep", "start", "sort", "select", "where", "foreach", "group", "measure", "diff", "fc", "fl", "ft", "fw", "gc", "gci", "gcm", "gi", "gl", "gm", "gp", "gps", "gu", "gv", "gwmi", "ii", "iex", "iwr", "irm", "ni", "nv", "oh", "popd", "pushd", "pwd", "rv", "sal", "saps", "sc", "set", "si", "sl", "sp", "spps", "sv", "tee", "man", "clear", "cls", "compare", "curl", "wget", "tee", "ac", "cvpa", "epal", "epcsv", "ogv", "rni", "rvpa", "sasv", "shcm", "spjb", "sls", "sleep", "wjb", "gal", "cnsn"]);
@@ -63,7 +63,7 @@ describe("Windows QA PowerShell scripts (static)", () => {
     expect(s).toMatch(/Split-Path -Parent \$unin1/);
   });
 
-  it.each([["upgrade-test.wsb", "SG-upgrade-test", "upgrade-test.ps1"], ["portable-test.wsb", "SG-portable-test", "portable-test.ps1"]])("%s is offline, maps the input read-only and runs the guarded script", (f, folder, script) => {
+  it.each([["upgrade-test.wsb", "SG-upgrade-test", "upgrade-test.ps1"]])("%s is offline, maps the input read-only and runs the guarded script", (f, folder, script) => {
     const w = read(f);
     expect(w).toContain("<Networking>Disable</Networking>");
     expect(w).toMatch(new RegExp(`<HostFolder>C:\\\\${folder}\\\\in</HostFolder>\\s*<SandboxFolder>C:\\\\in</SandboxFolder>\\s*<ReadOnly>true</ReadOnly>`));
@@ -86,11 +86,4 @@ describe("Windows QA PowerShell scripts (static)", () => {
     expect(s).toMatch(/only adm-zip is bundled/);
   });
 
-  it("portable-test.ps1 starts the EXE only after the guard, and keeps the screenshot types out of load-time resolution", () => {
-    const s = read("portable-test.ps1");
-    const guard = s.indexOf('$env:USERNAME -ne "WDAGUtilityAccount"');
-    expect(s.indexOf("Start-Process $exe")).toBeGreaterThan(guard);
-    expect(s.indexOf("[System.Windows.Forms.Screen]")).toBeGreaterThan(s.indexOf("$shot = @'"));
-    expect(s).toContain("Get-Process -Name \"SG Starter\"");
-  });
 });

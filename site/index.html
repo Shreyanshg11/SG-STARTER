@@ -128,12 +128,12 @@ a{color:var(--accent)}
   <section id="faq">
     <h2>FAQ</h2>
     <details><summary>Is there a web version?</summary><p>No, and it can’t be a normal hosted website. SG Starter starts programs and reads folders on your own computer, which a page on the internet cannot (and must not) do. This site is the information and download page. The app itself runs on your PC.</p></details>
-    <details><summary>Will it delete or change my projects?</summary><p>It is designed only to read project folders and to write its own small <code>.sgstarter</code> files. Windows testing, including uninstalling, has not been done yet, so back up anything important before trying a pre-release.</p></details>
+    <details><summary>Will it delete or change my projects?</summary><p>It is designed only to read project folders and to write its own small <code>.sgstarter</code> files. Windows automated QA has passed, but fresh-install, upgrade and uninstall testing of the installer is still pending, so back up anything important before trying a pre-release.</p></details>
     <details><summary>Where is my data stored?</summary><p>In <code>%USERPROFILE%\.sgstarter</code>, in each project’s <code>.sgstarter</code> folder, and in <code>%APPDATA%\sg-starter</code> (the window’s own profile).</p></details>
-    <details><summary>Why does Windows warn me?</summary><p>The files are not code-signed. Signing needs a purchased certificate, which is not set up. Until then, only run a download whose checksum matches the published one.</p></details>
+    <details><summary>Why does Windows warn me?</summary><p>The installer is not code-signed. Signing needs a purchased certificate, which is not set up. Until then, only run a download whose checksum matches the published one.</p></details>
   </section>
 
-  <footer><a href="https://github.com/Shreyanshg11/SG-STARTER">Source code (MIT license)</a> &middot; <a href="https://github.com/Shreyanshg11/SG-STARTER/security/advisories/new">Report a vulnerability</a><br>SG Starter 0.3.0, pre-release. Windows automated QA passed; installer and upgrade testing pending. Set the download addresses in this file only after a verified release exists.</footer>
+  <footer><a href="https://github.com/Shreyanshg11/SG-STARTER">Source code (MIT license)</a> &middot; <a href="https://github.com/Shreyanshg11/SG-STARTER/security/advisories/new">Report a vulnerability</a><br>SG Starter 0.3.0, pre-release. Windows automated QA passed; installer fresh-install, upgrade and uninstall testing pending.</footer>
 </div>
 <script>
 /* Leave these empty until a VERIFIED release exists. Then set them to the real file addresses; only then do the buttons switch on. */
